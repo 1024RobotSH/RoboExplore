@@ -1,0 +1,146 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+}
+
+const {
+  title,
+  description = 'RoboExplore - Explore Robotics, Control and Intelligence',
+  active = '',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.url.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <title>{title} · RoboExplore</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="RoboExplore 首页">
+          <span class="brand-mark">RE</span>
+          <span>RoboExplore</span>
+        </a>
+        <nav class="desktop-nav" aria-label="主导航">
+          {[
+            ['Home', '/'],
+            ['Knowledge', '/knowledge/'],
+            ['Blog', '/blog/'],
+            ['Resources', '/resources/'],
+            ['Projects', '/projects/'],
+            ['About', '/about/'],
+          ].map(([label, href]) => (
+            <a class:list={{ active: active === label }} href={href}>{label}</a>
+          ))}
+        </nav>
+        <button class="menu-button" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <button class="mobile-menu-backdrop" type="button" aria-label="关闭导航菜单"></button>
+      <nav class="mobile-menu-sheet" aria-label="移动端导航">
+        <div class="mobile-menu-head">
+          <span>导航</span>
+          <button class="mobile-close" type="button" aria-label="关闭导航菜单">
+            <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        {[
+          ['Home', '/'],
+          ['Knowledge', '/knowledge/'],
+          ['Blog', '/blog/'],
+          ['Resources', '/resources/'],
+          ['Projects', '/projects/'],
+          ['About', '/about/'],
+        ].map(([label, href]) => (
+          <a href={href}>{label}</a>
+        ))}
+      </nav>
+    </div>
+
+    <main class="body">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>RoboExplore · Explore Robotics, Control & Intelligence</span>
+        <a href="/about/">About</a>
+        <span>© 2026 · 示例内容</span>
+      </div>
+    </footer>
+
+    <dialog class="external-dialog" id="external-dialog">
+      <div class="external-dialog-box">
+        <div class="dialog-head">
+          <h2>站外链接 · 示例</h2>
+          <button class="dialog-close" type="button" aria-label="关闭">
+            <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="external-name"></p>
+        <p class="external-description">该资源指向站外官方网站。正式上线时由核实后的地址替换，不会打开虚构网址。</p>
+        <p class="external-url">目标地址：待用户提供 · Phase 5 填充</p>
+        <div class="dialog-actions">
+          <button class="button secondary dialog-close-button" type="button">关闭</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      const deploymentBase = '/RoboExplore/';
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((anchor) => {
+        const href = anchor.getAttribute('href');
+        if (href && !href.startsWith('//') && !href.startsWith(deploymentBase)) {
+          anchor.setAttribute('href', `${deploymentBase}${href.replace(/^\/+/, '')}`);
+        }
+      });
+
+      const menu = document.querySelector('#mobile-menu') as HTMLElement | null;
+      const menuButton = document.querySelector('.menu-button') as HTMLButtonElement | null;
+      const openMenu = () => {
+        if (!menu || !menuButton) return;
+        menu.hidden = false;
+        menuButton.setAttribute('aria-expanded', 'true');
+      };
+      const closeMenu = () => {
+        if (!menu || !menuButton) return;
+        menu.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+      };
+      menuButton?.addEventListener('click', openMenu);
+      document.querySelectorAll('.mobile-close, .mobile-menu-backdrop').forEach((button) => {
+        button.addEventListener('click', closeMenu);
+      });
+
+      const dialog = document.querySelector('#external-dialog') as HTMLDialogElement | null;
+      document.querySelectorAll('[data-external]').forEach((element) => {
+        element.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (!dialog) return;
+          const name = element.getAttribute('data-external') || '外部资源';
+          dialog.querySelector('.external-name')!.textContent = name;
+          dialog.showModal();
+        });
+      });
+      dialog?.querySelectorAll('.dialog-close, .dialog-close-button').forEach((button) => {
+        button.addEventListener('click', () => dialog.close());
+      });
+    </script>
+  </body>
+</html>

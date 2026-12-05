@@ -1,0 +1,10 @@
+[
+  {"id":"robotics","enLabel":"Robotics","zhLabel":"机器人学","slug":"robotics","scope":"both","description":"机器人结构、运动学、动力学和运动规划"},
+  {"id":"control-theory","enLabel":"Control Theory","zhLabel":"控制理论","slug":"control-theory","scope":"both","description":"PID、状态空间、MPC、阻抗控制和状态估计"},
+  {"id":"reinforcement-learning","enLabel":"Reinforcement Learning","zhLabel":"强化学习","slug":"reinforcement-learning","scope":"both","description":"RL 基础、PPO、SAC 和机器人训练"},
+  {"id":"embodied-ai","enLabel":"Embodied AI","zhLabel":"具身智能","slug":"embodied-ai","scope":"both","description":"VLA、VLM 和机器人基础模型"},
+  {"id":"simulation","enLabel":"Simulation","zhLabel":"仿真平台","slug":"simulation","scope":"both","description":"MuJoCo、Isaac 和 Gazebo 等仿真平台"},
+  {"id":"courses","enLabel":"Courses","zhLabel":"课程","slug":"courses","scope":"resources","description":"公开课程与学习教程"},
+  {"id":"papers","enLabel":"Papers","zhLabel":"论文","slug":"papers","scope":"resources","description":"论文与研究资料"},
+  {"id":"tools","enLabel":"Tools","zhLabel":"Tools","slug":"tools","scope":"resources","description":"开发、仿真与实验工具"}
+]

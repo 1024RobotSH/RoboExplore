@@ -1,0 +1,26 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+export function getStaticPaths() {
+  return ['mpc-introduction'].map((slug) => ({ params: { slug } }));
+}
+---
+<MainLayout title="模型预测控制 MPC 入门" active="Blog" description="理解 MPC 的基本原理与应用场景">
+  <div class="container">
+    <article class="article-body">
+      <div class="card-tags" style="margin-top:0">
+        <a class="tag" href="/blog/category/control-theory/">Control Theory</a>
+        <a class="tag" href="/tags/mpc/">MPC</a>
+      </div>
+      <h1 class="page-title" style="margin-top:16px">模型预测控制 MPC 入门</h1>
+      <p class="lead" style="margin-top:12px">理解 MPC 的基本原理与应用场景</p>
+      <p class="caption" style="margin-top:16px">2026-12-04 · 8 分钟阅读 · 示例内容</p>
+      <div style="height:1px;background:var(--border);margin:24px 0"></div>
+      <p>这篇文章用尽可能少的代码说明 MPC 的核心思想：用模型预测未来，用优化决定当下。</p>
+      <h2>为什么需要 MPC</h2>
+      <p>当系统存在多变量耦合、硬约束或时延，传统 PID 难以同时满足性能与安全要求。</p>
+      <div class="code"># 求解有限时域最优控制<br/>for k in range(N):<br/>  cost += state_cost(x[k]) + input_cost(u[k])<br/>return u_sequence[0]</div>
+      <h2>工程实现要点</h2>
+      <p>求解器选择、预测时域长度与权重整定，是落地时最关键的三个变量。</p>
+    </article>
+  </div>
+</MainLayout>

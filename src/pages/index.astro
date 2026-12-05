@@ -1,0 +1,99 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import projects from '../data/projects.json';
+---
+
+<MainLayout title="首页" active="Home" description="RoboExplore 机器人、控制、强化学习和具身智能技术门户">
+  <div class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">RoboExplore</h1>
+        <p class="hero-subtitle">Explore Robotics, Control & Intelligence</p>
+        <p class="hero-description">记录机器人控制、强化学习、具身智能及相关技术的学习与实践。</p>
+        <div class="actions">
+          <a class="button primary" href="/knowledge/">Explore Knowledge</a>
+          <a class="button secondary" href="/projects/">View Projects</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="机器人控制抽象示意图">
+        <svg viewBox="0 0 600 330" role="img" aria-hidden="true">
+          <g stroke="#d5dee8" fill="none">
+            <path d="M0 260H600M0 190H600M0 120H600M0 50H600M80 0V330M200 0V330M320 0V330M440 0V330M560 0V330"/>
+            <circle cx="300" cy="165" r="104" stroke="#0369a1" stroke-width="1.5"/>
+            <circle cx="300" cy="165" r="72" stroke="#0f766e"/>
+            <path d="M300 61v208M196 165h208" stroke="#0369a1"/>
+          </g>
+          <g fill="#0369a1"><circle cx="300" cy="61" r="5"/><circle cx="404" cy="165" r="4"/><circle cx="300" cy="269" r="4"/></g>
+          <g fill="#0f766e"><circle cx="196" cy="165" r="4"/><circle cx="372" cy="93" r="3"/></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="areas-title">
+      <div class="section-head"><h2 id="areas-title">Technology Areas</h2><span class="caption">四大技术方向</span></div>
+      <div class="grid4">
+        {[
+          ['Robotics & Control','运动学 · 动力学 · 运动控制','robotics'],
+          ['Control Theory','PID · MPC · 阻抗控制','control-theory'],
+          ['Reinforcement Learning','PPO · SAC · 机器人训练','reinforcement-learning'],
+          ['Embodied AI','VLA · VLM · 基础模型','embodied-ai'],
+        ].map(([title, description, slug]) => (
+          <a class="card" href={`/knowledge/category/${slug}/`}>
+            <span class="badge">示例</span>
+            <h3 class="card-title" style="margin-top:16px">{title}</h3>
+            <p class="small">{description}</p>
+            <p class="small" style="color:var(--accent)">查看分类 →</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="projects-title">
+      <div class="section-head"><h2 id="projects-title">Featured Projects</h2><a class="small" href="/projects/">全部项目 →</a></div>
+      <div class="grid3">
+        {projects.filter((project) => project.featured).map((project) => (
+          <a class="card" href={`/projects/${project.slug}/`}>
+            <div class="card-meta"><span class="tag">{project.status}</span><span class="badge">示例</span></div>
+            <h3 class="card-title" style="margin-top:16px">{project.name}</h3>
+            <p class="small">{project.summary}</p>
+            <div class="card-tags">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="section grid2" aria-label="内容入口">
+      <a class="card" href="/blog/">
+        <h2>Latest Articles</h2>
+        <p class="small">最近发布的公开文章 <span class="badge">示例</span></p>
+        <p class="small"><strong>模型预测控制 MPC 入门</strong><br/>2026-12-04</p>
+        <p class="small"><strong>阻抗控制中的刚度调节</strong><br/>2026-11-28</p>
+      </a>
+      <a class="card" href="/knowledge/">
+        <h2>Knowledge Hub</h2>
+        <p class="small">结构化知识体系，5 个分类 · 12 条目 <span class="badge">示例</span></p>
+        <div class="card-tags">
+          <span class="tag">Robotics 4</span><span class="tag">Control Theory 3</span>
+          <span class="tag">RL 2</span><span class="tag">Embodied AI 2</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="section grid2" aria-label="资源与个人介绍">
+      <div class="card">
+        <h2>Resource Center</h2>
+        <p class="small">精选资源 24 个 <span class="badge">示例</span></p>
+        <div class="card-tags">
+          <button class="tag" type="button" data-external="MuJoCo">MuJoCo</button>
+          <button class="tag" type="button" data-external="Isaac Gym">Isaac Gym</button>
+        </div>
+        <div style="margin-top:16px"><a class="button secondary small" href="/resources/">浏览资源导航</a></div>
+      </div>
+      <a class="card" href="/about/">
+        <h2>About Me</h2>
+        <p class="small">机器人控制 · 强化学习 · 具身智能 <span class="badge">示例</span></p>
+        <div class="card-tags"><span class="tag">Robotics</span><span class="tag">Control</span><span class="tag">RL</span></div>
+      </a>
+    </section>
+  </div>
+</MainLayout>

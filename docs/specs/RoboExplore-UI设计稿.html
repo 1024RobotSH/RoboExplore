@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboExplore UI 设计稿 · 25 屏可点击原型 · 单一混合主题</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--font-sans:"Inter","Microsoft YaHei",sans-serif;--font-mono:"JetBrains Mono","Consolas",monospace}
+body{font-family:var(--font-sans);background:#E8EDF3;color:#1F2937}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toolbar{position:sticky;top:0;z-index:50;background:#0B1220;color:#E5EDF7;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid #26364D}
+.toolbar h1{font-size:16px;font-weight:500}
+.toolbar .sub{font-size:12px;color:#94A3B8}
+.toolbar .sp{flex:1}
+.toolbar button{font-family:inherit;font-size:12px;font-weight:500;background:#16243A;color:#E5EDF7;border:1px solid #26364D;border-radius:6px;padding:8px 14px;cursor:pointer}
+.toolbar button:hover{border-color:#38BDF8}
+.toolbar button.on{background:#38BDF8;color:#06121F;border-color:#38BDF8}
+.note{background:#F7FAFC;border-bottom:1px solid #CBD5E1;padding:10px 24px;font-size:12px;color:#475569}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 24px 80px}
+.ds{background:#fff;border:1px solid #CBD5E1;border-radius:16px;padding:24px;margin-bottom:36px}
+.ds h2{font-size:24px;font-weight:500;margin-bottom:6px}
+.ds p{font-size:14px;line-height:1.7;color:#475569;margin-bottom:20px}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.ds-box{border:1px solid #CBD5E1;border-radius:10px;padding:16px}
+.ds-box h3{font-size:14px;font-weight:500;margin-bottom:12px}
+.sw{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;font-family:var(--font-mono)}
+.sw i{width:20px;height:20px;border-radius:4px;border:1px solid #CBD5E1;display:inline-block;flex:none}
+.spec{font-size:12px;line-height:1.9;color:#475569}
+.spec b{font-weight:500;color:#0F172A}
+.sec-title{font-size:14px;font-weight:500;color:#475569;margin:36px 0 16px;padding-bottom:10px;border-bottom:1px solid #CBD5E1}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(600px,1fr));gap:28px}
+.frame-wrap{width:600px;height:390px;overflow:hidden;position:relative;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);background:#0B1220;cursor:pointer}
+.frame-wrap.mobile{width:390px;height:844px}
+.cap{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#475569}
+.cap b{font-weight:500;color:#0F172A}
+.cap code{font-family:var(--font-mono);font-size:11px;background:#EEF3F8;padding:2px 6px;border-radius:4px}
+.cap .demo{font-size:11px;background:#F59E0B;color:#1F1F27;padding:2px 6px;border-radius:4px;font-weight:500}
+.frame{width:1440px;height:936px;transform:scale(.4167);transform-origin:top left;display:flex;flex-direction:column;overflow:hidden}
+.frame.mobile{width:390px;height:844px;transform:scale(1)}
+.frame{--frame-bg:#0B1220;--frame-bg-sub:#111C2E;--frame-text:#E5EDF7;--frame-text-sub:#B6C4D6;--frame-border:#334155;--accent-on-dark:#38BDF8;--bg:#EEF3F8;--bg-sub:#E2E8F0;--card:#FFFFFF;--code-bg:#F1F5F9;--hero-bg:#E0F2FE;--text:#0F172A;--text-sub:#475569;--border:#D5DEE8;--accent:#0369A1;--accent-2:#0F766E;--btn-fg:#FFFFFF;--success:#047857;--warning:#B45309;--danger:#B91C1C;--overlay:rgba(15,23,42,.45);--shadow-card:0 4px 16px rgba(15,23,42,.08);--shadow-hover:0 12px 28px rgba(15,23,42,.14);--glow:rgba(3,105,161,.05);background:var(--frame-bg);color:var(--frame-text)}
+.ic{stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hd{height:72px;flex:none;display:flex;align-items:center;padding:0 56px;border-bottom:1px solid var(--frame-border);gap:36px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:600;color:var(--frame-text);cursor:pointer}
+.brand .mark{width:28px;height:28px;border:2px solid var(--accent-on-dark);border-radius:6px;display:grid;place-items:center;color:var(--accent-on-dark);font-size:12px;font-weight:600}
+.nav{display:flex;align-items:center;gap:28px;flex:1}
+.nav a{font-size:15px;font-weight:400;color:var(--frame-text-sub);text-decoration:none;padding:24px 0;border-bottom:2px solid transparent;cursor:pointer}
+.nav a.on{color:var(--accent-on-dark);border-bottom-color:var(--accent-on-dark)}
+.tools{display:flex;align-items:center;gap:14px}
+.ib{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--frame-border);border-radius:6px;color:var(--frame-text-sub);background:transparent;cursor:pointer}
+.ib:hover{color:var(--accent-on-dark);border-color:var(--accent-on-dark)}
+.body{flex:1;overflow-x:hidden;overflow-y:auto;position:relative;background:radial-gradient(120% 60% at 50% 0%,var(--glow),transparent 100%),var(--bg);color:var(--text)}
+.ctn{max-width:1280px;margin:0 auto;padding:40px 56px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:6px;font-size:15px;font-weight:400;cursor:pointer;border:1px solid transparent;font-family:inherit}
+.btn.pri{background:var(--accent);color:var(--btn-fg)}
+.btn.gho{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.sm{height:34px;padding:0 14px;font-size:13px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:var(--bg-sub);color:var(--accent-2);font-size:12px;font-weight:400;border:1px solid var(--border)}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:#F59E0B;color:#1F1F27;font-size:12px;font-weight:400}
+.h1{font-size:64px;line-height:1.1;font-weight:700;letter-spacing:-1px}
+.h2{font-size:32px;line-height:1.25;font-weight:700}
+.h3{font-size:24px;line-height:1.3;font-weight:700}
+.lead{font-size:18px;line-height:1.6;color:var(--text-sub)}
+.tx{font-size:16px;line-height:1.7;color:var(--text-sub)}
+.sm{font-size:14px;line-height:1.6;color:var(--text-sub)}
+.xs{font-size:12px;line-height:1.5;color:var(--text-sub)}
+.ac{color:var(--accent)}
+.muted{color:var(--text-sub)}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px;cursor:pointer;box-shadow:var(--shadow-card);transition:box-shadow 150ms ease}
+.card:hover{box-shadow:var(--shadow-hover)}
+.sec{margin-top:44px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ft{flex:none;border-top:1px solid var(--frame-border);padding:22px 56px;display:flex;align-items:center;gap:24px;font-size:13px;color:var(--frame-text-sub);background:var(--frame-bg)}
+.ft a{color:var(--frame-text-sub);text-decoration:none;cursor:pointer}
+.ft a:hover{color:var(--accent-on-dark)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:52px 0 30px}
+.hero-art{height:330px;border:1px solid var(--border);border-radius:16px;background:var(--hero-bg);position:relative;overflow:hidden}
+.hero-art svg{position:absolute;inset:0;width:100%;height:100%}
+.code{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--text);overflow:hidden}
+.formula{background:var(--bg-sub);border:1px solid var(--border);border-radius:10px;padding:18px;font-family:var(--font-mono);font-size:15px;text-align:center;color:var(--accent)}
+.divider{height:1px;background:var(--border);margin:24px 0}
+.filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-sub);color:var(--text-sub);font-size:13px;display:inline-flex;align-items:center;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--btn-fg);border-color:var(--accent)}
+.empty{padding:80px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.empty .ring{width:64px;height:64px;border:1px dashed var(--border);border-radius:50%;display:grid;place-items:center;color:var(--text-sub)}
+.tt{display:grid;grid-template-columns:240px minmax(0,1fr) 200px;gap:32px}
+.tt article{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;box-shadow:var(--shadow-card)}
+.tree{border-right:1px solid var(--border);padding-right:20px}
+.tree div{padding:10px 0;font-size:14px;color:var(--text-sub);cursor:pointer}
+.tree div.on{color:var(--accent);font-weight:400}
+.toc{border-left:1px solid var(--border);padding-left:20px}
+.toc div{padding:8px 0;font-size:13px;color:var(--text-sub);cursor:pointer;border-left:2px solid transparent;padding-left:10px}
+.toc div.on{color:var(--accent);border-left-color:var(--accent)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.kv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv .k{flex:0 0 auto;color:var(--text);font-size:15px;font-weight:400}
+.kv .v{flex:0 0 auto;font-size:12px;color:var(--text-sub)}
+.search-panel{position:absolute;top:0;left:0;right:0;background:var(--frame-bg);border-bottom:1px solid var(--frame-border);padding:28px 56px;z-index:20;box-shadow:0 20px 40px var(--overlay);color:var(--frame-text)}
+.search-in{height:52px;display:flex;align-items:center;gap:12px;border:1px solid var(--accent-on-dark);border-radius:6px;padding:0 16px;background:var(--frame-bg-sub)}
+.search-in input{flex:1;background:transparent;border:none;outline:none;color:var(--frame-text);font-family:inherit;font-size:16px}
+.search-panel .xs{color:var(--frame-text-sub)}
+.menu-panel{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--overlay);z-index:30;padding:20px}
+.menu-panel .sheet{background:var(--frame-bg);border:1px solid var(--frame-border);border-radius:16px;padding:16px;color:var(--frame-text);box-shadow:0 18px 40px rgba(2,8,20,.45)}
+.mnav{display:flex;align-items:center;justify-content:space-between;padding:14px 8px;border-bottom:1px solid var(--frame-border);font-size:16px;font-weight:400;color:var(--frame-text)}
+#proto{display:none;position:fixed;inset:0;background:#E8EDF3;z-index:100;overflow:hidden}
+#proto.on{display:block}
+.pbar{height:56px;background:#0B1220;color:#E5EDF7;display:flex;align-items:center;gap:16px;padding:0 24px;font-size:13px}
+.pbar button{font-family:inherit;font-size:13px;background:#16243A;color:#E5EDF7;border:1px solid #26364D;border-radius:6px;padding:8px 14px;cursor:pointer}
+.pbar code{font-family:var(--font-mono);color:#38BDF8;font-size:12px}
+.pbar .path{flex:1;color:#94A3B8}
+.stage{position:absolute;top:56px;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px}
+.stage .holder{position:relative;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#extModal{--accent:#38BDF8;--btn-fg:#06121F;--border:#26364D;--card:#16243A;--text:#E5EDF7;--text-sub:#94A3B8;--bg-sub:#111C2E;display:none;position:fixed;inset:0;background:rgba(2,8,20,.72);z-index:150;align-items:center;justify-content:center;padding:24px}
+#extModal.on{display:flex}
+#extModal .extbox{width:min(480px,100%);background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#extModal .extname{font-size:18px;font-weight:600;color:var(--text);margin-top:16px}
+#extModal .exturl{margin-top:14px;padding:12px 14px;border:1px dashed var(--border);border-radius:6px;background:var(--bg-sub);font-family:var(--font-mono);font-size:12px;color:var(--text-sub)}
+#extModal .extx{background:transparent;border:none;color:var(--text-sub);font-size:22px;line-height:1;cursor:pointer}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0B1220;color:#E5EDF7;padding:10px 18px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity 150ms ease;z-index:200}
+#toast.on{opacity:1}
+@media(max-width:760px){.gallery{grid-template-columns:1fr}.frame-wrap{width:100%;height:auto;aspect-ratio:600/390}.wrap{padding:20px 12px 60px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Zm9 10-9 5-9-5M21 17l-9 5-9-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V4a2 2 0 0 1 2-2h8l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+<symbol id="i-corner" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 17l.7 1.3 1.3.7-1.3.7L19 21l-.7-1.3L17 19l1.3-.7L19 17Z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z"/></symbol>
+</defs></svg>
+
+<div class="toolbar">
+<h1>RoboExplore · UI 设计稿</h1><span class="sub">25 屏 / 桌面 17 + 移动 8 / 单一混合主题 / 令牌唯一值</span>
+<span class="sp"></span>
+<button id="btnAll" class="on">全部界面</button>
+<button id="btnDesk">仅桌面</button>
+<button id="btnMob">仅移动</button>
+<button id="btnProto">进入可点击原型 →</button>
+</div>
+<div class="note">本稿所有文章、项目、资源与链接均为界面演示用示例数据，不代表真实成果。点击资源卡片、GitHub 按钮或社交徽章会弹出「站外链接 · 示例」说明，不会打开虚构网址。设计令牌以 <b>RoboExplore-DESIGN.md</b> 为唯一来源。</div>
+
+<div class="wrap">
+<section class="ds">
+<h2>设计系统 · 唯一值速查</h2>
+<p>单一混合主题：深色框架（Header / Footer / 搜索面板）+ 浅色内容区（画布 / 卡片 / 正文），固定不切换。字体族唯一指定：英文数字 <b>Inter</b> / 中文 <b>Microsoft YaHei</b> / 代码 <b>JetBrains Mono</b>。字重仅 400 / 600 / 700，其中 h1/h2/h3 标题统一 700（雅黑原生粗体），按钮/导航等非标题元素统一 400，500 档已取消；字号仅 64 / 48 / 32 / 24 / 18 / 16 / 14 / 12 px。所有颜色为精确 hex，无备选方案。</p>
+<div class="ds-grid">
+<div class="ds-box"><h3>混合主题 · 框架区（固定）</h3>
+<div class="sw"><i style="background:#0B1220"></i>--frame-bg #0B1220</div>
+<div class="sw"><i style="background:#111C2E"></i>--frame-bg-sub #111C2E</div>
+<div class="sw"><i style="background:#E5EDF7"></i>--frame-text #E5EDF7</div>
+<div class="sw"><i style="background:#B6C4D6"></i>--frame-text-sub #B6C4D6</div>
+<div class="sw"><i style="background:#334155"></i>--frame-border #334155</div>
+<div class="sw"><i style="background:#38BDF8"></i>--accent-on-dark #38BDF8</div>
+<div class="spec" style="margin-top:10px">用于 Header / Footer / 搜索面板 / 移动菜单外层</div>
+</div>
+<div class="ds-box"><h3>混合主题 · 内容区（固定）</h3>
+<div class="sw"><i style="background:#EEF3F8"></i>--bg #EEF3F8</div>
+<div class="sw"><i style="background:#E2E8F0"></i>--bg-sub #E2E8F0</div>
+<div class="sw"><i style="background:#FFFFFF"></i>--card #FFFFFF</div>
+<div class="sw"><i style="background:#F1F5F9"></i>--code-bg #F1F5F9</div>
+<div class="sw"><i style="background:#E0F2FE"></i>--hero-bg #E0F2FE</div>
+<div class="sw"><i style="background:#0369A1"></i>--accent #0369A1</div>
+<div class="sw"><i style="background:#0F766E"></i>--accent-2 #0F766E</div>
+<div class="sw"><i style="background:#0F172A"></i>--text #0F172A</div>
+<div class="sw"><i style="background:#475569"></i>--text-sub #475569</div>
+<div class="sw"><i style="background:#D5DEE8"></i>--border #D5DEE8</div>
+<div class="spec" style="margin-top:10px"><b>卡片阴影</b> 0 4px 16px rgba(15,23,42,.08) · <b>光晕</b> rgba(3,105,161,.05)<br>全站固定一套主题，无切换入口</div>
+</div>
+<div class="ds-box"><h3>尺寸与组件</h3><div class="spec">
+<b>页面最大宽</b> 1280px · <b>正文最大宽</b> 800px<br>
+<b>Header</b> 桌面 72px / 移动 64px · <b>移动边距</b> 20px<br>
+<b>圆角</b> 6 / 10 / 16 / 999px<br>
+<b>间距</b> 4 8 12 16 24 32 48 64 96px<br>
+<b>主按钮</b> 高 44px · 圆角 6px · 15px/500<br>
+<b>标签胶囊</b> 高 26px · 圆角 999px · 12px/500<br>
+<b>正文容器</b> 内距 24px 28px · 圆角 16px · 阴影 --shadow-card<br>
+<b>图标</b> Lucide 线性 stroke-width 1.75<br>
+<b>动效</b> 150ms / 250ms / 200ms ease
+</div></div>
+<div class="ds-box"><h3>状态色与层级</h3><div class="spec">
+<b>成功</b> #10B981 / #047857<br>
+<b>警告</b> #F59E0B / #B45309<br>
+<b>危险</b> #EF4444 / #B91C1C<br>
+<b>代码底</b> #F1F5F9<br>
+<b>遮罩</b> rgba(2,8,20,.72) / rgba(15,23,42,.45)<br>
+<b>正文对比度</b> 15.9:1（深）· 16.0:1（浅）<br>
+<b>说明</b> 本面板与原型外壳使用固定中性色，不属于站点 token
+</div></div>
+</div></section>
+
+<div class="sec-title">桌面界面 · 1440 × 900</div>
+<div class="gallery" id="deskGallery"></div>
+<div class="sec-title">移动界面 · 390 × 844</div>
+<div class="gallery" id="mobGallery"></div>
+</div>
+
+<div id="proto"><div class="pbar"><button id="pBack">← 返回总览</button><b id="pId"></b><code id="pRoute"></code><span class="path" id="pPath"></span></div><div class="stage"><div class="holder" id="pHolder"></div></div></div>
+<div id="toast"></div>
+<div id="extModal" role="dialog" aria-modal="true" aria-label="站外链接说明"><div class="extbox">
+<div class="row" style="justify-content:space-between"><div class="h3" style="font-size:20px">站外链接 · 示例</div><button class="extx" id="extClose" aria-label="关闭">×</button></div>
+<div class="extname" id="extName"></div>
+<div class="sm" id="extDesc" style="margin-top:10px">该资源指向站外官方网站。设计稿遵循 PRD 的反虚构约束，不填造真实 URL；正式上线时由 Phase 5 用核实后的地址替换。</div>
+<div class="exturl" id="extUrl">目标地址：待用户提供 · Phase 5 填充</div>
+<div class="row" style="justify-content:flex-end;margin-top:22px"><button class="btn gho" id="extBack">返回列表</button><button class="btn pri" id="extOk">知道了</button></div>
+</div></div>
+
+<script>
+const I=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}"><use href="#i-${n}"/></svg>`;
+const G=(id,label='')=>`data-goto="${id}" ${label?`title="${label}"`:''}`;
+const X=(name)=>`data-ext="${name}" title="站外链接 · 示例"`;
+const DEMO='<span class="badge">示例</span>';
+const NAV=[['Home','S01'],['Knowledge','S02'],['Blog','S05'],['Resources','S09'],['Projects','S12'],['About','S14']];
+function H(active=''){
+  const nav=NAV.map(([t,id])=>`<a ${G(id)} class="${active===t?'on':''}">${t}</a>`).join('');
+  return `<header class="hd"><div class="brand" ${G('S01')}><span class="mark">RE</span>RoboExplore</div><nav class="nav">${nav}</nav><div class="tools"><button class="ib" ${G('S16')} title="V1.1 搜索预览">${I('search',20)}</button></div></header>`;
+}
+function F(){return `<footer class="ft"><span>RoboExplore · Explore Robotics, Control & Intelligence</span><span ${G('S14')} style="cursor:pointer">About</span><span>${I('rss',14)} RSS (V1.1)</span><span>© 2026 · 示例内容</span></footer>`;}
+function HB(){return `<header class="hd" style="height:64px;padding:0 20px"><div class="brand" ${G('S21')} style="font-size:18px"><span class="mark" style="width:24px;height:24px">RE</span>RoboExplore</div><div class="tools" style="flex:1;justify-content:flex-end"><button class="ib" ${G('S27')}>${I('search',20)}</button><button class="ib" ${G('S22')}>${I('menu',20)}</button></div></header>`;}
+const S={};
+function def(id,route,title,html,kind='desk'){S[id]={id,route,title,html,kind};}
+const SHELL=(inner)=>`<div class="body">${inner}</div>`;
+
+/* ---------- S01 首页 ---------- */
+def('S01','/','首页 Home',H('')+SHELL(`<div class="ctn">
+<div class="hero"><div>
+<div class="row" style="margin-bottom:18px"><span class="tag">Robotics · Control · Intelligence</span></div>
+<div class="h1">RoboExplore</div>
+<div class="lead" style="margin-top:14px">Explore Robotics, Control & Intelligence</div>
+<p class="tx" style="margin-top:18px;max-width:560px">记录机器人控制、强化学习、具身智能及相关技术的学习与实践。</p>
+<div class="row" style="margin-top:30px"><button class="btn pri" ${G('S02')}>Explore Knowledge ${I('arrow',18)}</button><button class="btn gho" ${G('S12')}>View Projects</button></div>
+</div><div class="hero-art"><svg viewBox="0 0 600 330"><g stroke="#D5DEE8" fill="none"><path d="M0 260H600M0 190H600M0 120H600M0 50H600M80 0V330M200 0V330M320 0V330M440 0V330M560 0V330" stroke-width="1"/><circle cx="300" cy="165" r="104" stroke="#0369A1" stroke-width="1.5"/><circle cx="300" cy="165" r="72" stroke="#0F766E" stroke-width="1"/><path d="M300 61v208M196 165h208" stroke="#0369A1" stroke-width="1"/></g><g fill="#0369A1"><circle cx="300" cy="61" r="5"/><circle cx="404" cy="165" r="4"/><circle cx="300" cy="269" r="4"/></g><g fill="#0F766E"><circle cx="196" cy="165" r="4"/><circle cx="372" cy="93" r="3"/></g><path d="M300 165 372 93 404 165 300 269Z" fill="#0369A1" opacity=".08"/></svg></div></div>
+<div class="sec"><div class="sec-h"><div class="h2">Technology Areas</div><span class="sm">四大技术方向 ${DEMO}</span></div><div class="grid4">
+${[['Robotics & Control','运动学 · 动力学 · 运动控制','robotics'],['Control Theory','PID · MPC · 阻抗控制','control-theory'],['Reinforcement Learning','PPO · SAC · 机器人训练','reinforcement-learning'],['Embodied AI','VLA · VLM · 基础模型','embodied-ai']].map(([t,d,k])=>`<div class="card" ${G('S03')}><div style="color:var(--accent)">${I(k==='embodied-ai'?'spark':k==='robotics'?'layers':'code',24)}</div><div class="h3" style="margin-top:16px;font-size:19px">${t}</div><div class="sm" style="margin-top:10px">${d}</div><div class="row ac" style="margin-top:18px;font-size:13px">查看分类 ${I('arrow',14)}</div></div>`).join('')}
+</div></div>
+<div class="sec"><div class="sec-h"><div class="h2">Featured Projects</div><span class="sm" ${G('S12')} style="cursor:pointer">全部项目 →</span></div><div class="grid3">
+${[['IMU Motion Recognition','基于 IMU 的动作识别与数据生成','Prototype'],['ControlLens','控制理论可视化实验台','In Progress'],['RoboDemo Studio','机器人仿真演示环境','Planned']].map(([t,d,s])=>`<div class="card" ${G('S13')}><div class="row" style="justify-content:space-between"><span class="tag">${s}</span>${DEMO}</div><div class="h3" style="margin-top:16px;font-size:19px">${t}</div><div class="sm" style="margin-top:10px">${d}</div><div class="row" style="margin-top:18px;gap:8px"><span class="tag">Python</span><span class="tag">MuJoCo</span></div></div>`).join('')}
+</div></div>
+<div class="sec grid2"><div class="card"><div class="h2" style="font-size:22px">Latest Articles</div><div class="sm" style="margin:8px 0 14px">最近发布的公开文章 ${DEMO}</div>${[['模型预测控制 MPC 入门','2026-12-04'],['阻抗控制中的刚度调节','2026-11-28'],['MuJoCo 仿真环境搭建','2026-11-20']].map(([t,d])=>`<div class="kv" ${G('S07')} style="cursor:pointer"><span class="k">${t}</span><span class="v">${d}</span></div>`).join('')}</div>
+<div class="card"><div class="h2" style="font-size:22px">Knowledge Hub</div><div class="sm" style="margin:8px 0 14px">结构化知识体系，5 个分类 · 12 条目 ${DEMO}</div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip">Robotics 4</span><span class="chip">Control Theory 3</span><span class="chip">RL 2</span><span class="chip">Embodied AI 2</span><span class="chip">Simulation 1</span></div><button class="btn gho sm" ${G('S02')} style="margin-top:18px">进入知识库 ${I('arrow',14)}</button></div></div>
+<div class="sec grid2"><div class="card"><div class="h2" style="font-size:22px">Resource Center</div><div class="sm" style="margin:8px 0 14px">精选资源 24 个 ${DEMO}</div><div class="row" style="gap:8px"><span class="tag" ${X('MuJoCo')}>MuJoCo</span><span class="tag" ${X('Isaac Gym')}>Isaac Gym</span><span class="tag" ${X('PPO')}>PPO</span></div><button class="btn gho sm" ${G('S09')} style="margin-top:18px">浏览资源导航</button></div>
+<div class="card"><div class="h2" style="font-size:22px">About Me</div><div class="sm" style="margin:8px 0 14px">机器人控制 · 强化学习 · 具身智能 ${DEMO}</div><div class="row" style="gap:8px"><span class="tag">Robotics</span><span class="tag">Control</span><span class="tag">RL</span></div><button class="btn gho sm" ${G('S14')} style="margin-top:18px">了解更多</button></div></div>
+</div>`)+F());
+
+/* ---------- S02 知识库首页 ---------- */
+def('S02','/knowledge/','知识库首页',H('Knowledge')+SHELL(`<div class="ctn">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="h2">Knowledge</div><p class="tx" style="margin-top:10px">结构化概念、原理、公式与算法索引。</p></div><span class="sm">5 分类 · 12 条目 ${DEMO}</span></div>
+<div class="sec"><div class="h2" style="font-size:22px;margin-bottom:18px">分类浏览</div><div class="grid3">
+${[['robotics','Robotics','机器人结构、运动学、动力学、运动规划','4'],['control-theory','Control Theory','PID、状态空间、MPC、阻抗控制','3'],['reinforcement-learning','Reinforcement Learning','RL 基础、PPO、SAC、机器人训练','2'],['embodied-ai','Embodied AI','VLA、VLM、机器人基础模型','2'],['simulation','Simulation','MuJoCo、Isaac、Gazebo 等','1']].map(([k,t,d,n])=>`<div class="card" ${G('S03')}><div class="row" style="justify-content:space-between"><div style="color:var(--accent)">${I('book',22)}</div><span class="tag">${n} 条</span></div><div class="h3" style="margin-top:14px;font-size:19px">${t}</div><div class="sm" style="margin-top:8px">${d}</div><div class="xs" style="margin-top:14px">id: ${k}</div></div>`).join('')}
+</div></div>
+<div class="sec"><div class="h2" style="font-size:22px;margin-bottom:18px">最近更新</div><div class="grid2">
+${[['模型预测控制 MPC','2026-12-04'],['阻抗控制基本原理','2026-11-30'],['状态估计与卡尔曼滤波','2026-11-25'],['PPO 算法要点','2026-11-18']].map(([t,d])=>`<div class="card" ${G('S04')}><div class="row" style="justify-content:space-between"><span class="h3" style="font-size:18px">${t}</span>${I('corner',18)}</div><div class="xs" style="margin-top:12px">更新于 ${d} · Control Theory</div></div>`).join('')}
+</div></div>
+<div class="sec"><div class="h2" style="font-size:22px;margin-bottom:18px">精选条目</div><div class="card" ${G('S04')}><div class="row" style="justify-content:space-between"><div><div class="h3">模型预测控制（MPC）原理</div><div class="sm" style="margin-top:8px">预测模型、滚动优化与反馈校正三个核心环节。</div></div><span class="tag">Featured</span></div></div></div>
+</div>`)+F());
+
+/* ---------- S03 知识分类列表 ---------- */
+def('S03','/knowledge/category/control-theory/','知识分类 · Control Theory',H('Knowledge')+SHELL(`<div class="ctn">
+<div class="row" style="gap:8px;font-size:13px"><span class="muted" ${G('S02')} style="cursor:pointer">Knowledge</span>${I('right',14)}<span class="ac">Control Theory</span></div>
+<div class="h2" style="margin-top:18px">Control Theory</div><p class="tx" style="margin-top:10px">PID、状态空间、MPC、阻抗控制、状态估计 · 共 3 条 ${DEMO}</p>
+<div class="filter" style="margin-top:24px"><span class="chip on" data-flt="全部 3">全部 3</span><span class="chip" data-flt="MPC">MPC</span><span class="chip" data-flt="状态估计">状态估计</span><span class="chip" data-flt="阻抗控制">阻抗控制</span></div>
+<div class="sec"><div class="card" ${G('S04')}><div class="row" style="justify-content:space-between"><div><div class="h3">模型预测控制（MPC）原理</div><div class="sm" style="margin-top:8px">预测模型、滚动优化与反馈校正。</div></div><span class="xs">2026-12-04</span></div><div class="row" style="margin-top:16px;gap:8px"><span class="tag">MPC</span><span class="tag">控制理论</span></div></div>
+<div class="card" ${G('S04')} style="margin-top:16px"><div class="row" style="justify-content:space-between"><div><div class="h3">状态估计与卡尔曼滤波</div><div class="sm" style="margin-top:8px">从噪声观测中估计系统状态。</div></div><span class="xs">2026-11-25</span></div><div class="row" style="margin-top:16px;gap:8px"><span class="tag">状态估计</span></div></div>
+<div class="card" ${G('S04')} style="margin-top:16px"><div class="row" style="justify-content:space-between"><div><div class="h3">阻抗控制基本原理</div><div class="sm" style="margin-top:8px">质量-阻尼-弹簧模型的交互控制。</div></div><span class="xs">2026-11-30</span></div><div class="row" style="margin-top:16px;gap:8px"><span class="tag">阻抗控制</span></div></div></div>
+</div>`)+F());
+
+/* ---------- S04 知识详情 ---------- */
+def('S04','/knowledge/model-predictive-control/','知识详情 · MPC',H('Knowledge')+SHELL(`<div class="ctn" style="padding-top:28px">
+<div class="tt"><aside class="tree"><div class="xs ac" style="font-weight:400;margin-bottom:10px">分类目录</div><div ${G('S02')}>全部知识</div><div ${G('S03')}>Robotics</div><div class="on" ${G('S03')}>Control Theory</div><div ${G('S03')}>Reinforcement Learning</div><div ${G('S03')}>Embodied AI</div><div ${G('S03')}>Simulation</div></aside>
+<article><div class="row" style="gap:8px"><span class="tag" ${G('S03')} style="cursor:pointer">Control Theory</span><span class="tag" ${G('S08')} style="cursor:pointer">MPC</span></div><div class="h2" style="margin-top:16px;font-size:38px">模型预测控制（MPC）原理</div><div class="row sm" style="margin-top:14px;gap:18px"><span>${I('cal',14)} 2026-12-04</span><span>${I('clock',14)} 8 分钟</span><span>更新于 2026-12-04</span></div><div class="divider"></div>
+<p class="tx">模型预测控制通过在线求解有限时域最优控制问题，利用系统模型预测未来状态，并在每个采样时刻滚动执行第一步控制量。</p>
+<div class="formula" style="margin:20px 0">min<sub>u</sub> Σ<sub>k=0</sub><sup>N-1</sup> (‖x<sub>k</sub>−x<sub>r</sub>‖<sub>Q</sub>² + ‖u<sub>k</sub>‖<sub>R</sub>²)</div>
+<div class="h3" style="margin-top:28px;font-size:22px">1. 预测模型</div><p class="tx" style="margin-top:10px">使用离散状态方程描述系统演化，预测时域 N 决定优化问题的规模。</p>
+<div class="code" style="margin-top:16px"><span style="color:var(--accent-2)"># 离散状态空间模型</span><br>x[k+1] = A·x[k] + B·u[k]<br>y[k]&nbsp;&nbsp; = C·x[k] + D·u[k]</div>
+<div class="h3" style="margin-top:28px;font-size:22px">2. 滚动优化</div><p class="tx" style="margin-top:10px">每步仅执行最优序列的第一个控制输入，下一时刻基于新观测重新求解，形成反馈校正。</p>
+<div class="h3" style="margin-top:28px;font-size:22px">3. 约束处理</div><p class="tx" style="margin-top:10px">可直接处理输入幅值、变化率与状态约束，这是 MPC 相对 PID 的关键优势。</p>
+<div class="divider"></div><div class="row" style="justify-content:space-between"><span class="sm" ${G('S04')} style="cursor:pointer">← 上一篇：状态估计与卡尔曼滤波</span><span class="sm ac" ${G('S04')} style="cursor:pointer">下一篇：阻抗控制基本原理 →</span></div>
+<div class="sec"><div class="h3" style="font-size:20px">相关知识条目</div><div class="grid2" style="margin-top:14px"><div class="card" ${G('S04')} style="padding:16px"><div class="sm">状态估计与卡尔曼滤波</div></div><div class="card" ${G('S04')} style="padding:16px"><div class="sm">阻抗控制基本原理</div></div></div></div>
+</article><aside class="toc"><div class="xs ac" style="font-weight:400;margin-bottom:12px">本页目录</div><div class="on">概览</div><div>1. 预测模型</div><div>2. 滚动优化</div><div>3. 约束处理</div><div>相关条目</div></aside></div>
+</div>`)+F());
+
+/* ---------- S05 博客首页 ---------- */
+def('S05','/blog/','博客首页',H('Blog')+SHELL(`<div class="ctn">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="h2">Blog</div><p class="tx" style="margin-top:10px">完整文章、经验分享与项目记录。</p></div><span class="sm">8 篇文章 ${DEMO}</span></div>
+<div class="filter" style="margin-top:26px"><span class="chip on">全部</span><span class="chip" ${G('S06')}>Control Theory</span><span class="chip" ${G('S06')}>Robotics</span><span class="chip" ${G('S06')}>Simulation</span><span class="chip" ${G('S06')}>Reinforcement Learning</span></div>
+<div class="sec"><div class="card" ${G('S07')}><div class="row" style="justify-content:space-between"><span class="tag">精选</span><span class="xs">2026-12-04 · 8 分钟</span></div><div class="h3" style="margin-top:14px">模型预测控制 MPC 入门</div><div class="sm" style="margin-top:10px">理解 MPC 的基本原理、数学形式与应用场景。</div><div class="row" style="margin-top:16px;gap:8px"><span class="tag">MPC</span><span class="tag">Control</span><span class="tag">Robotics</span></div></div>
+${[['阻抗控制中的刚度调节','2026-11-28','Control Theory'],['MuJoCo 仿真环境搭建','2026-11-20','Simulation'],['PPO 训练机器人步态的坑','2026-11-12','Reinforcement Learning'],['从零理解状态估计','2026-10-30','Control Theory']].map(([t,d,c])=>`<div class="card" ${G('S07')} style="margin-top:16px"><div class="row" style="justify-content:space-between"><div class="h3" style="font-size:20px">${t}</div><span class="xs">${d} · 6 分钟</span></div><div class="sm" style="margin-top:8px">分类：${c}</div><div class="row" style="margin-top:14px;gap:8px"><span class="tag">${c}</span><span class="tag" ${G('S08')} style="cursor:pointer">标签</span></div></div>`).join('')}</div>
+</div>`)+F());
+
+/* ---------- S06 博客分类 ---------- */
+def('S06','/blog/category/control-theory/','博客分类',H('Blog')+SHELL(`<div class="ctn"><div class="row" style="gap:8px;font-size:13px"><span class="muted" ${G('S05')} style="cursor:pointer">Blog</span>${I('right',14)}<span class="ac">Control Theory</span></div><div class="h2" style="margin-top:18px">Control Theory</div><p class="tx" style="margin-top:10px">该分类下共 2 篇文章 ${DEMO}</p><div class="sec">
+${[['模型预测控制 MPC 入门','2026-12-04'],['从零理解状态估计','2026-10-30']].map(([t,d])=>`<div class="card" ${G('S07')}><div class="h3">${t}</div><div class="sm" style="margin-top:10px">分类筛选结果中的文章内容。</div><div class="xs" style="margin-top:16px">${d} · 分类 Control Theory</div></div>`).join('')}</div></div>`)+F());
+
+/* ---------- S07 博客详情 ---------- */
+def('S07','/blog/mpc-introduction/','博客详情',H('Blog')+SHELL(`<div class="ctn"><div style="max-width:800px;margin:0 auto">
+<div class="row" style="gap:8px"><span class="tag" ${G('S06')} style="cursor:pointer">Control Theory</span><span class="tag" ${G('S08')} style="cursor:pointer">MPC</span></div><div class="h2" style="margin-top:16px;font-size:42px">模型预测控制 MPC 入门</div><p class="lead" style="margin-top:12px">理解 MPC 的基本原理与应用场景</p><div class="row sm" style="margin-top:16px;gap:18px"><span>${I('cal',14)} 2026-12-04</span><span>${I('clock',14)} 8 分钟阅读</span></div><div class="divider"></div>
+<p class="tx">这篇文章用尽可能少的代码说明 MPC 的核心思想：用模型预测未来，用优化决定当下。</p><div class="h3" style="margin-top:26px;font-size:22px">为什么需要 MPC</div><p class="tx" style="margin-top:10px">当系统存在多变量耦合、硬约束或时延，传统 PID 难以同时满足性能与安全要求。</p><div class="code" style="margin-top:16px"><span style="color:var(--accent-2)"># 求解有限时域最优控制</span><br>for k in range(N):<br>&nbsp;&nbsp;cost += state_cost(x[k]) + input_cost(u[k])<br>return u_sequence[0]</div>
+<div class="h3" style="margin-top:26px;font-size:22px">工程实现要点</div><p class="tx" style="margin-top:10px">求解器选择、预测时域长度与权重整定，是落地时最关键的三个变量。</p><div class="divider"></div><div class="row" style="justify-content:space-between"><span class="sm" ${G('S07')} style="cursor:pointer">← 上一篇</span><span class="sm ac" ${G('S07')} style="cursor:pointer">下一篇 →</span></div>
+<div class="sec"><div class="h3" style="font-size:20px">相关文章</div><div class="grid2" style="margin-top:14px"><div class="card" ${G('S07')} style="padding:16px"><div class="sm">阻抗控制中的刚度调节</div></div><div class="card" ${G('S04')} style="padding:16px"><div class="sm">MPC 知识条目</div></div></div></div></div></div>`)+F());
+
+/* ---------- S08 标签页 ---------- */
+def('S08','/tags/mpc/','标签聚合 · MPC',H()+SHELL(`<div class="ctn"><div class="row" style="gap:8px"><span class="tag">${I('tag',12)} MPC</span><span class="sm">共 4 条内容 ${DEMO}</span></div><div class="h2" style="margin-top:20px">标签：MPC</div><p class="tx" style="margin-top:10px">聚合所有带有 MPC 标签的文章与知识条目。</p><div class="sec">
+${[['模型预测控制 MPC 入门','Blog','S07'],['模型预测控制（MPC）原理','Knowledge','S04'],['阻抗控制中的刚度调节','Blog','S07'],['MPC 工程实现笔记','Knowledge','S04']].map(([t,k,id])=>`<div class="card" ${G(id)}><div class="row" style="justify-content:space-between"><span class="h3" style="font-size:20px">${t}</span><span class="tag">${k}</span></div><div class="sm" style="margin-top:8px">标签匹配内容 · 示例数据</div></div>`).join('')}</div></div>`)+F());
+
+/* ---------- S09 资源导航 ---------- */
+def('S09','/resources/','资源导航',H('Resources')+SHELL(`<div class="ctn">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="h2">Resources</div><p class="tx" style="margin-top:10px">机器人、控制、RL、具身智能与仿真领域的高质量资源。</p></div><span class="sm">24 个资源 ${DEMO}</span></div>
+<div class="filter" style="margin-top:26px"><span class="chip on">全部</span><span class="chip" ${G('S10')}>simulation</span><span class="chip" ${G('S10')}>control-theory</span><span class="chip" ${G('S10')}>robotics</span><span class="chip" ${G('S10')}>courses</span><span class="chip" ${G('S10')}>papers</span><span class="chip" ${G('S11')}>无结果态</span></div>
+<div class="sec grid3">
+${[['MuJoCo','simulation','物理仿真与机器人研究平台'],['Isaac Gym','simulation','GPU 并行机器人仿真'],['Control Theory Notes','control-theory','控制理论在线课程'],['Robotics Toolbox','robotics','机器人运动学工具箱'],['PPO Explained','papers','策略优化算法论文'],['VLA Survey','papers','视觉-语言-动作模型综述']].map(([n,c,d])=>`<div class="card" ${X(n)}><div class="row" style="justify-content:space-between"><div style="color:var(--accent)">${I('ext',20)}</div><span class="tag">${c}</span></div><div class="h3" style="margin-top:14px;font-size:19px">${n}</div><div class="sm" style="margin-top:8px">${d}</div><div class="row" style="margin-top:16px;justify-content:space-between"><span class="xs">官方网站 ↗</span>${DEMO}</div></div>`).join('')}
+</div></div>`)+F());
+
+/* ---------- S10 资源筛选结果 ---------- */
+def('S10','/resources/?category=simulation','资源筛选结果',H('Resources')+SHELL(`<div class="ctn"><div class="h2">Resources</div><div class="filter" style="margin-top:22px"><span class="chip" ${G('S09')}>全部</span><span class="chip on">simulation</span><span class="chip">control-theory</span><span class="chip">robotics</span><span class="chip" ${G('S11')}>清空筛选</span></div><div class="sec grid3">
+${[['MuJoCo','物理仿真与机器人研究平台'],['Isaac Gym','GPU 并行机器人仿真'],['Gazebo','机器人仿真环境']].map(([n,d])=>`<div class="card" ${X(n)}><div class="row" style="justify-content:space-between"><div style="color:var(--accent)">${I('ext',20)}</div><span class="tag">Tool</span></div><div class="h3" style="margin-top:14px;font-size:19px">${n}</div><div class="sm" style="margin-top:8px">${d}</div><div class="xs" style="margin-top:16px">category: simulation ${DEMO}</div></div>`).join('')}</div><div class="sm" style="margin-top:18px">筛选结果 3 个 · 组合条件：分类 + 类型</div></div>`)+F());
+
+/* ---------- S11 资源无结果态 ---------- */
+def('S11','/resources/?category=none','资源无结果态',H('Resources')+SHELL(`<div class="ctn"><div class="h2">Resources</div><div class="filter" style="margin-top:22px"><span class="chip on">none</span><span class="chip" ${G('S09')}>清空筛选</span></div><div class="empty"><div class="ring">${I('search',26)}</div><div class="h3">没有匹配的资源</div><div class="sm">当前筛选条件下没有资源，试试清空筛选或更换关键词。</div><button class="btn pri" ${G('S09')} style="margin-top:10px">清空筛选</button><div class="xs" ${G('S15')} style="cursor:pointer;text-decoration:underline">查看 404 页面示例 →</div></div></div>`)+F());
+
+/* ---------- S12 项目列表 ---------- */
+def('S12','/projects/','项目列表',H('Projects')+SHELL(`<div class="ctn"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="h2">Projects</div><p class="tx" style="margin-top:10px">个人开发与学习项目，状态如实标注。</p></div><span class="sm">5 个项目 ${DEMO}</span></div><div class="sec grid3">
+${[['IMU Motion Recognition','Prototype','基于 IMU 的动作识别与虚拟数据生成'],['ControlLens','In Progress','控制理论可视化实验台'],['RoboDemo Studio','Planned','机器人仿真演示环境'],['Star Reward House','Completed','强化学习训练奖励可视化'],['简账 Lite','Archived','轻量记账工具']].map(([n,s,d])=>`<div class="card" ${G('S13')}><div class="row" style="justify-content:space-between"><span class="tag">${s}</span>${DEMO}</div><div class="h3" style="margin-top:16px;font-size:19px">${n}</div><div class="sm" style="margin-top:8px">${d}</div><div class="row" style="margin-top:16px;gap:8px"><span class="tag">Python</span><span class="tag">Robotics</span></div><div class="xs ac" style="margin-top:16px">查看项目详情 →</div></div>`).join('')}</div></div>`)+F());
+
+/* ---------- S13 项目详情 ---------- */
+def('S13','/projects/imu-motion-recognition/','项目详情',H('Projects')+SHELL(`<div class="ctn"><div style="max-width:800px;margin:0 auto"><div class="row" style="gap:8px"><span class="tag">Prototype</span>${DEMO}</div><div class="h2" style="margin-top:16px;font-size:40px">IMU Motion Recognition</div><p class="lead" style="margin-top:10px">基于 IMU 的动作识别与虚拟数据生成</p><div class="divider"></div>
+<div class="h3" style="font-size:22px">项目背景</div><p class="tx" style="margin-top:10px">真实 IMU 采集成本较高，使用 MuJoCo 生成与现有识别算法格式一致的虚拟数据。</p>
+<div class="h3" style="margin-top:26px;font-size:22px">系统架构</div><div class="code" style="margin-top:14px">MuJoCo 仿真 → IMU 采样 → CSV 导出 → 动作识别算法</div>
+<div class="h3" style="margin-top:26px;font-size:22px">当前进度</div><p class="tx" style="margin-top:10px">原型阶段：完成虚拟大腿 IMU 数据生成环境，正在对齐真实数据格式。</p>
+<div class="h3" style="margin-top:26px;font-size:22px">已知限制</div><p class="tx" style="margin-top:10px">仿真与真实传感器噪声特性存在差异，尚未完成迁移验证。</p><div class="divider"></div>
+<div class="row" style="gap:12px"><button class="btn pri" ${X('GitHub 地址')}>GitHub 地址（示例）</button></div><div class="xs" style="margin-top:16px">无在线演示时不显示按钮 · 符合 PRD §9.7</div></div></div>`)+F());
+
+/* ---------- S14 关于 ---------- */
+def('S14','/about/','个人介绍',H('About')+SHELL(`<div class="ctn"><div style="max-width:800px;margin:0 auto"><div class="h2" style="font-size:42px">About</div><p class="lead" style="margin-top:14px">记录机器人控制、强化学习与具身智能的学习和实践。</p><div class="divider"></div>
+<div class="h3" style="font-size:22px">简介</div><p class="tx" style="margin-top:10px">此处展示经用户确认可公开的个人简介。不公开单位、客户、内部项目与敏感履历。${DEMO}</p>
+<div class="h3" style="margin-top:26px;font-size:22px">技术兴趣方向</div><div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap"><span class="tag">Robotics & Control</span><span class="tag">Reinforcement Learning</span><span class="tag">Embodied AI</span><span class="tag">Simulation</span></div>
+<div class="h3" style="margin-top:26px;font-size:22px">公开项目</div><div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap"><span class="chip" ${G('S13')}>IMU Motion Recognition</span><span class="chip" ${G('S13')}>ControlLens</span></div>
+<div class="h3" style="margin-top:26px;font-size:22px">内容创作平台</div><div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><span class="chip" ${X('知乎')}>知乎（示例）</span><span class="chip" ${X('微信公众号')}>微信公众号（示例）</span><span class="chip" ${X('GitHub')}>GitHub（示例）</span></div><div class="xs" style="margin-top:16px">所有外部链接由用户提供或确认，不虚构社交账号 · 符合 PRD §10.2</div></div></div>`)+F());
+
+/* ---------- S15 404 ---------- */
+def('S15','/404.html','404 页面',H()+SHELL(`<div class="ctn" style="height:100%;display:flex;align-items:center;justify-content:center"><div style="text-align:center"><div style="font-size:120px;font-weight:600;color:var(--accent);line-height:1">404</div><div class="h2" style="margin-top:16px">页面不存在</div><p class="tx" style="margin-top:12px">你访问的页面可能已被移动或从未存在。</p><div class="row" style="justify-content:center;margin-top:26px"><button class="btn pri" ${G('S01')}>返回首页</button><button class="btn gho" ${G('S02')}>浏览知识库</button></div></div></div>`)+F());
+/* ---------- 移动端适配（唯一值） ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.frame.mobile .ctn{padding:20px}.frame.mobile .h1{font-size:38px}.frame.mobile .h2{font-size:26px}.frame.mobile .h3{font-size:19px}
+.frame.mobile .grid2,.frame.mobile .grid3,.frame.mobile .grid4{grid-template-columns:1fr}
+.frame.mobile .tt{grid-template-columns:1fr;gap:18px}.frame.mobile .tree,.frame.mobile .toc{display:none}
+.frame.mobile .hero{grid-template-columns:1fr;gap:18px;padding:26px 0}.frame.mobile .hero-art{height:170px}
+.frame.mobile .nav{display:none}.frame.mobile .ft{padding:16px 20px;font-size:11px;flex-wrap:wrap;gap:10px}
+.frame.mobile .sec{margin-top:26px}.frame.mobile .card{padding:16px}.frame.mobile .chip{font-size:12px;height:28px;padding:0 10px}
+.frame.mobile .lead{font-size:16px}.frame.mobile .tx,.frame.mobile .sm{font-size:14px}
+.frame.mobile .h2[style*="42px"],.frame.mobile .h2[style*="40px"],.frame.mobile .h2[style*="38px"]{font-size:30px}
+.frame.mobile .search-panel{padding:18px 20px}.frame.mobile .menu-panel{padding:12px}
+.frame.mobile .btn{height:40px;font-size:14px;padding:0 16px}
+</style>`);
+
+/* ---------- S16 搜索面板 ---------- */
+def('S16','搜索入口触发（V1.1 预览）','搜索面板',H('')+SHELL(`<div style="height:100%">
+<div class="search-panel"><div class="search-in">${I('search',20)}<input value="运动控制" readonly><span class="xs">按 Enter 搜索</span><button class="ib" ${G('S01')}>${I('x',16)}</button></div>
+<div class="row" style="margin-top:18px;flex-wrap:wrap"><span class="xs">热门搜索</span><span class="chip" ${G('S17')}>运动控制</span><span class="chip" ${G('S17')}>阻抗控制</span><span class="chip" ${G('S17')}>MuJoCo</span><span class="chip" ${G('S17')}>VLA</span></div>
+<div class="xs" style="margin-top:18px">搜索范围：博客标题 / 摘要 / 正文，知识库标题 / 摘要 / 正文 · 索引在构建时生成</div></div>
+<div class="ctn" style="margin-top:300px"><div class="h2" style="font-size:26px">RoboExplore</div><p class="tx" style="margin-top:10px">搜索面板覆盖在页面内容之上，支持键盘操作与空结果提示。</p></div></div>`)+F());
+
+/* ---------- S17 搜索结果 ---------- */
+def('S17','/search/?q=运动控制','搜索结果',H('')+SHELL(`<div class="ctn"><div class="h2">搜索结果</div><div class="sm" style="margin-top:10px">关键词「运动控制」· 共 4 条结果 ${DEMO}</div>
+<div class="search-in" style="margin-top:22px;max-width:640px">${I('search',20)}<input value="运动控制" readonly></div><div class="sec">
+${[['运动学基础与坐标变换','Knowledge','S04'],['阻抗控制中的刚度调节','Blog','S07'],['模型预测控制 MPC 入门','Blog','S07'],['机器人运动控制综述','Knowledge','S04']].map(([t,k,id])=>`<div class="card" ${G(id)}><div class="row" style="justify-content:space-between"><div class="h3" style="font-size:20px">${t}</div><span class="tag">${k}</span></div><div class="sm" style="margin-top:8px">摘要中命中关键词：<span class="ac">运动控制</span> 的相关描述。</div><div class="xs" style="margin-top:14px">${id} · 示例结果</div></div>`).join('')}</div>
+<div class="divider"></div><div class="row" style="justify-content:space-between"><button class="btn gho sm" ${G('S16')}>← 返回搜索</button><span class="sm">中文词集回归：8/10 首位命中</span></div></div>`)+F());
+
+/* ---------- S21 首页 移动 ---------- */
+def('S21','/','首页 · 移动',HB()+SHELL(`<div class="ctn">
+<div class="tag">Robotics · Control · Intelligence</div><div class="h1" style="margin-top:16px">RoboExplore</div><div class="lead" style="margin-top:10px">Explore Robotics, Control & Intelligence</div><p class="tx" style="margin-top:12px">记录机器人控制、强化学习、具身智能及相关技术的学习与实践。</p>
+<div class="row" style="margin-top:20px;gap:10px"><button class="btn pri" ${G('S02')}>Explore Knowledge</button><button class="btn gho" ${G('S26')}>View Projects</button></div>
+<div class="hero-art" style="margin-top:24px;height:170px"><svg viewBox="0 0 390 170"><g stroke="#D5DEE8" fill="none"><path d="M0 40H390M0 85H390M0 130H390M60 0V170M150 0V170M240 0V170M330 0V170"/></g><circle cx="195" cy="85" r="58" fill="none" stroke="#0369A1" stroke-width="1.5"/><circle cx="195" cy="85" r="38" fill="none" stroke="#0F766E"/><circle cx="195" cy="27" r="4" fill="#0369A1"/><circle cx="253" cy="85" r="4" fill="#0F766E"/></svg></div>
+<div class="sec"><div class="h2" style="font-size:22px">Technology Areas</div><div style="margin-top:14px">
+${['Robotics & Control','Control Theory','Reinforcement Learning','Embodied AI'].map(t=>`<div class="card" ${G('S03')} style="margin-bottom:10px;padding:14px"><div class="row" style="justify-content:space-between"><span style="font-weight:400">${t}</span>${I('right',16)}</div></div>`).join('')}</div></div>
+<div class="sec"><div class="h2" style="font-size:22px">Latest Articles</div><div class="card" ${G('S25')} style="margin-top:12px"><div class="sm" style="font-weight:400;color:var(--text)">模型预测控制 MPC 入门</div><div class="xs" style="margin-top:8px">2026-12-04 · 8 分钟</div></div></div>
+<div class="sec"><div class="h2" style="font-size:22px">Featured Projects</div><div class="card" ${G('S26')} style="margin-top:12px"><div class="sm" style="font-weight:400;color:var(--text)">IMU Motion Recognition</div><div class="xs" style="margin-top:8px">Prototype ${DEMO}</div></div></div></div>`)+`<footer class="ft"><span>RoboExplore · 示例内容</span></footer>`,'mob');
+
+/* ---------- S22 移动菜单展开 ---------- */
+def('S22','—','移动菜单展开态',HB()+SHELL(`<div style="height:100%"><div class="menu-panel"><div class="sheet">
+${NAV.map(([t,id])=>`<div class="mnav" ${G(id)}><span>${t}</span>${I('right',18)}</div>`).join('')}
+<div class="mnav" ${G('S27')}><span>Search (V1.1)</span>${I('search',18)}</div>
+<div class="mnav" ${G('S28')}><span>404 页面示例</span>${I('right',18)}</div>
+<div class="xs" style="padding:14px 8px 4px">当前页面导航项显示激活状态，菜单可打开、关闭与跳转。</div></div></div></div>`),'mob');
+
+/* ---------- S23 知识详情 移动 ---------- */
+def('S23','/knowledge/model-predictive-control/','知识详情 · 移动',HB()+SHELL(`<div class="ctn"><div class="row" style="gap:8px"><span class="tag">Control Theory</span><span class="tag">MPC</span></div>
+<div class="h2" style="margin-top:14px;font-size:26px">模型预测控制（MPC）原理</div><div class="row xs" style="margin-top:10px;gap:12px"><span>2026-12-04</span><span>8 分钟</span></div>
+<div class="divider"></div><p class="tx">模型预测控制通过在线求解有限时域最优控制问题，利用系统模型预测未来状态。</p>
+<div class="formula" style="margin:16px 0;font-size:12px">min Σ (‖x−x<sub>r</sub>‖² + ‖u‖²)</div>
+<div class="h3" style="margin-top:20px">1. 预测模型</div><p class="tx" style="margin-top:8px">离散状态方程描述系统演化。</p>
+<div class="code" style="margin-top:12px;font-size:11px">x[k+1] = A·x[k] + B·u[k]</div>
+<div class="h3" style="margin-top:20px">2. 滚动优化</div><p class="tx" style="margin-top:8px">每步仅执行第一个控制输入。</p>
+<div class="h3" style="margin-top:20px">3. 约束处理</div><p class="tx" style="margin-top:8px">直接处理输入与状态约束。</p>
+<div class="divider"></div><div class="row" style="justify-content:space-between"><span class="sm" ${G('S23')}>← 上一篇</span><span class="sm ac" ${G('S23')}>下一篇 →</span></div></div>`)+`<footer class="ft"><span>RoboExplore · 示例内容</span></footer>`,'mob');
+
+/* ---------- S24 资源筛选 移动 ---------- */
+def('S24','/resources/','资源筛选 · 移动',HB()+SHELL(`<div class="ctn"><div class="h2">Resources</div><p class="tx" style="margin-top:8px">24 个资源 ${DEMO}</p>
+<div class="filter" style="margin-top:18px"><span class="chip on">全部</span><span class="chip" ${G('S24')}>simulation</span><span class="chip" ${G('S24')}>control-theory</span><span class="chip" ${G('S24')}>courses</span></div>
+<div class="sec"><div class="card" ${X('MuJoCo')}><div class="row" style="justify-content:space-between"><span style="color:var(--accent)">${I('ext',18)}</span><span class="tag">simulation</span></div><div class="h3" style="margin-top:10px;font-size:18px">MuJoCo</div><div class="sm" style="margin-top:6px">物理仿真与机器人研究平台</div></div>
+<div class="card" style="margin-top:12px" ${X('Control Theory Notes')}><div class="row" style="justify-content:space-between"><span style="color:var(--accent)">${I('ext',18)}</span><span class="tag">control-theory</span></div><div class="h3" style="margin-top:10px;font-size:18px">Control Notes</div><div class="sm" style="margin-top:6px">控制理论在线课程</div></div></div></div>`)+`<footer class="ft"><span>RoboExplore · 示例内容</span></footer>`,'mob');
+
+/* ---------- S25 博客详情 移动 ---------- */
+def('S25','/blog/mpc-introduction/','博客详情 · 移动',HB()+SHELL(`<div class="ctn"><div class="row" style="gap:8px"><span class="tag">Control Theory</span><span class="tag">MPC</span></div><div class="h2" style="margin-top:14px;font-size:26px">模型预测控制 MPC 入门</div><div class="row xs" style="margin-top:10px;gap:12px"><span>2026-12-04</span><span>8 分钟</span></div><div class="divider"></div>
+<p class="tx">理解 MPC 的基本原理与应用场景。</p><div class="h3" style="margin-top:18px">为什么需要 MPC</div><p class="tx" style="margin-top:8px">多变量耦合与硬约束场景下，PID 难以兼顾性能与安全。</p>
+<div class="code" style="margin-top:12px;font-size:11px">cost = state + input<br>return u[0]</div>
+<div class="h3" style="margin-top:18px">工程实现要点</div><p class="tx" style="margin-top:8px">求解器、预测时域与权重整定是关键。</p><div class="divider"></div><div class="row sm" style="justify-content:space-between"><span ${G('S25')}>← 上一篇</span><span class="ac" ${G('S25')}>下一篇 →</span></div></div>`)+`<footer class="ft"><span>RoboExplore · 示例内容</span></footer>`,'mob');
+
+/* ---------- S26 项目列表 移动 ---------- */
+def('S26','/projects/','项目列表 · 移动',HB()+SHELL(`<div class="ctn"><div class="h2">Projects</div><p class="tx" style="margin-top:8px">状态如实标注 ${DEMO}</p><div class="sec">
+${[['IMU Motion Recognition','Prototype'],['ControlLens','In Progress'],['RoboDemo Studio','Planned'],['简账 Lite','Archived']].map(([n,s])=>`<div class="card" ${G('S13')} style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span class="tag">${s}</span>${I('right',16)}</div><div class="h3" style="margin-top:10px;font-size:18px">${n}</div><div class="xs" style="margin-top:8px">Python · Robotics</div></div>`).join('')}</div></div>`)+`<footer class="ft"><span>RoboExplore · 示例内容</span></footer>`,'mob');
+
+/* ---------- S27 搜索面板 移动 ---------- */
+def('S27','搜索入口触发','搜索面板 · 移动',HB()+SHELL(`<div style="height:100%"><div class="search-panel" style="padding:18px 20px">
+<div class="search-in" style="height:44px">${I('search',18)}<input value="运动控制" readonly style="font-size:14px"></div>
+<div class="row" style="margin-top:16px;flex-wrap:wrap;gap:8px"><span class="xs">热门</span><span class="chip" ${G('S17')}>运动控制</span><span class="chip" ${G('S17')}>MuJoCo</span></div>
+<div class="xs" style="margin-top:16px">支持键盘操作，空结果有明确提示。</div></div>
+<div class="ctn" style="margin-top:260px"><div class="h3">搜索</div><p class="tx" style="margin-top:10px">V1.1 界面预览，V1.0 不显示搜索入口。</p></div></div>`),'mob');
+
+/* ---------- S28 404 移动 ---------- */
+def('S28','/404.html','404 · 移动',HB()+SHELL(`<div class="ctn" style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center"><div><div style="font-size:84px;font-weight:600;color:var(--accent);line-height:1">404</div><div class="h2">页面不存在</div><p class="tx" style="margin-top:10px">你访问的页面可能已被移动。</p><div class="row" style="justify-content:center;margin-top:20px;gap:10px"><button class="btn pri" ${G('S21')}>返回首页</button><button class="btn gho" ${G('S22')}>打开菜单</button></div></div></div>`),'mob');
+
+/* ---------- 渲染与交互 ---------- */
+const $=s=>document.querySelector(s);
+const zoom=s=>s.kind==='mob'?Math.min(1.2,(innerHeight-130)/844):Math.min(1,(innerWidth-80)/1440,(innerHeight-130)/936);
+let currentId='S01',fromId='';
+function frameHTML(s){return `<div class="frame ${s.kind==='mob'?'mobile':''}">${s.html}</div>`;}
+function render(){
+  const dg=$('#deskGallery'),mg=$('#mobGallery');dg.innerHTML='';mg.innerHTML='';
+  Object.values(S).forEach(s=>{
+    const item=document.createElement('div');item.dataset.kind=s.kind;
+    const w=document.createElement('div');w.className='frame-wrap'+(s.kind==='mob'?' mobile':'');w.dataset.screen=s.id;w.innerHTML=frameHTML(s);
+    const cap=document.createElement('div');cap.className='cap';
+    cap.innerHTML=`<b>${s.id}</b><span>${s.title}</span><code>${s.route}</code>${s.id==='S16'||s.id==='S17'||s.id==='S27'?'<span class="demo">V1.1</span>':''}<span class="demo">示例数据</span>`;
+    item.appendChild(w);item.appendChild(cap);(s.kind==='mob'?mg:dg).appendChild(item);
+  });
+  document.querySelectorAll('.frame-wrap').forEach(w=>w.addEventListener('click',()=>open(w.dataset.screen,'')));
+  bindGoto(document);bindExt(document);bindFilter(document);
+}
+function bindGoto(root){
+  root.querySelectorAll('[data-goto]').forEach(el=>{
+    if(el.dataset.bound)return;el.dataset.bound='1';
+    el.addEventListener('click',e=>{e.stopPropagation();open(el.dataset.goto,currentId);});
+  });
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1600);}
+function showExt(name){
+  $('#extName').textContent=name;
+  $('#extModal').classList.add('on');
+  if($('#proto').classList.contains('on'))$('#pPath').textContent=(currentId||'总览')+' → 站外链接（示例）：'+name;
+}
+function bindExt(root){
+  root.querySelectorAll('[data-ext]').forEach(el=>{
+    if(el.dataset.extBound)return;el.dataset.extBound='1';
+    el.addEventListener('click',e=>{e.stopPropagation();showExt(el.dataset.ext);});
+  });
+}
+function bindFilter(root){
+  root.querySelectorAll('[data-flt]').forEach(el=>{
+    if(el.dataset.fltBound)return;el.dataset.fltBound='1';
+    el.addEventListener('click',e=>{e.stopPropagation();el.parentElement.querySelectorAll('[data-flt]').forEach(x=>x.classList.remove('on'));el.classList.add('on');toast('筛选：'+el.dataset.flt);});
+  });
+}
+['extClose','extBack','extOk'].forEach(id=>$('#'+id).onclick=()=>$('#extModal').classList.remove('on'));
+$('#extModal').addEventListener('click',e=>{if(e.target.id==='extModal')$('#extModal').classList.remove('on');});
+function open(id,from){
+  const s=S[id];if(!s){toast('目标界面不存在：'+id);return;}
+  currentId=id;fromId=from||'';
+  const p=$('#proto');p.classList.add('on');
+  const z=zoom(s),h=$('#pHolder');
+  h.style.width=(s.kind==='mob'?390:1440)*z+'px';h.style.height=(s.kind==='mob'?844:936)*z+'px';
+  h.innerHTML=frameHTML(s);
+  h.querySelector('.frame').style.transform=`scale(${z})`;
+  $('#pId').textContent=`${s.id} · ${s.title}`;$('#pRoute').textContent=s.route;
+  $('#pPath').textContent=from?`${from} → ${id}`:'直接打开';
+  bindGoto(h);bindExt(h);bindFilter(h);
+  toast(from?`跳转：${from} → ${id}`:`打开：${id}`);
+  window.scrollTo(0,0);
+}
+$('#pBack').onclick=()=>{$('#proto').classList.remove('on');toast('已返回总览');};
+$('#btnProto').onclick=()=>open('S01','');
+$('#btnAll').onclick=()=>{setFilter('all');};
+$('#btnDesk').onclick=()=>{setFilter('desk');};
+$('#btnMob').onclick=()=>{setFilter('mob');};
+function setFilter(k){
+  document.querySelectorAll('#deskGallery > div,#mobGallery > div').forEach(i=>i.style.display=(k==='all'||i.dataset.kind===k)?'':'none');
+  ['#btnAll','#btnDesk','#btnMob'].forEach(x=>$(x).classList.remove('on'));
+  $(k==='all'?'#btnAll':k==='desk'?'#btnDesk':'#btnMob').classList.add('on');
+}
+window.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#extModal').classList.contains('on')){$('#extModal').classList.remove('on');return;}if($('#proto').classList.contains('on'))$('#pBack').click();});
+render();
+if(location.hash&&S[location.hash.slice(1)])open(location.hash.slice(1),'');
+</script>
+</body>
+</html>

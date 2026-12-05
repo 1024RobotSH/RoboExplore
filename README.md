@@ -1,0 +1,118 @@
+# RoboExplore
+
+RoboExplore 是一个面向机器人、控制理论、强化学习和具身智能的个人技术门户。项目使用 Astro、TypeScript、Tailwind CSS 和 JSON/Markdown 静态内容构建。
+
+## 功能范围
+
+- 固定的深色框架与浅色内容区混合主题。
+- 首页、知识库、博客、资源导航、项目作品集、个人介绍和 404 页面。
+- 知识分类、博客分类、标签聚合和项目详情动态路由。
+- 响应式桌面、平板和移动端布局。
+- 移动端导航、资源筛选和站外链接示例弹窗。
+- 通过静态 JSON 和页面路由维护示例内容。
+- 通过 GitHub Actions 自动构建并部署到 GitHub Pages。
+
+> 当前页面中的文章、项目、资源和外部链接均为示例数据。正式发布前必须核实个人资料、项目状态、图片版权和真实链接。
+
+## 环境要求
+
+- Node.js 24 或兼容版本
+- npm
+- Git
+
+## 本地开发
+
+安装依赖并启动开发服务器：
+
+```powershell
+npm install
+npm run dev
+```
+
+本地站点默认运行在：
+
+```text
+http://localhost:4321/
+```
+
+项目地址和部署地址以 [astro.config.mjs](./astro.config.mjs) 中的配置为准。
+
+## 常用命令
+
+```powershell
+npm run dev
+npm run check
+npm run build
+npm run preview
+```
+
+- `npm run dev`：启动本地开发服务器。
+- `npm run check`：检查 Astro 和 TypeScript 问题。
+- `npm run build`：生成生产静态文件到 `dist/`。
+- `npm run preview`：在本地预览生产构建。
+
+## 目录结构
+
+```text
+.
+├── .github/workflows/deploy.yml  # GitHub Actions Pages 部署工作流
+├── public/                       # robots.txt、图标等公开静态资源
+├── src/
+│   ├── data/                     # 分类、项目、资源和个人资料 JSON
+│   ├── layouts/                  # 页面公共布局
+│   ├── pages/                    # 首页和各路由页面
+│   └── styles/global.css         # 全局 Design Tokens 和页面样式
+├── astro.config.mjs
+└── package.json
+```
+
+主要数据文件：
+
+- `src/data/taxonomy.json`：知识与资源分类注册表。
+- `src/data/projects.json`：项目作品集数据。
+- `src/data/resources.json`：资源导航数据。
+- `src/data/profile.json`：个人公开资料。
+
+## 部署到 GitHub Pages
+
+当前配置使用 GitHub 项目仓库方式部署：
+
+```text
+https://1024RobotSH.github.io/RoboExplore/
+```
+
+部署前请确认仓库的 GitHub Pages 来源设置为 **GitHub Actions**：
+
+1. 打开 GitHub 仓库。
+2. 进入 **Settings → Pages**。
+3. 在 **Build and deployment → Source** 中选择 **GitHub Actions**。
+
+然后推送到 `main` 分支：
+
+```powershell
+git add .
+git commit -m "feat: initial RoboExplore website"
+git push -u origin main
+```
+
+推送后，访问 GitHub 仓库的 **Actions** 页面查看部署状态。部署成功后，打开：
+
+```text
+https://1024RobotSH.github.io/RoboExplore/
+```
+
+自动部署工作流位于 [.github/workflows/deploy.yml](./.github/workflows/deploy.yml)。工作流会在以下情况运行：
+
+- 有提交推送到 `main` 分支。
+- 在 Actions 页面手动选择 **Deploy Astro site to GitHub Pages** 后运行。
+
+## 发布前检查清单
+
+- [ ] 已运行 `npm run check`。
+- [ ] 已运行 `npm run build`。
+- [ ] 已确认示例项目和示例状态已替换或移除。
+- [ ] 已确认外部链接均由本人提供或核实。
+- [ ] 已确认不公开单位内部信息、客户资料或工作机密。
+- [ ] 已确认图片、文章和论文的使用权限。
+- [ ] 已确认网站标题、简介和个人资料准确。
+- [ ] 已确认桌面端和移动端页面无横向溢出。

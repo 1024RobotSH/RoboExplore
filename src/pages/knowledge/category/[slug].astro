@@ -1,0 +1,40 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro';
+import taxonomy from '../../../data/taxonomy.json';
+
+export function getStaticPaths() {
+  return taxonomy.filter((item) => item.scope === 'both').map((item) => ({
+    params: { slug: item.slug },
+    props: { category: item },
+  }));
+}
+
+const { category } = Astro.props;
+const entries = [
+  { title: '模型预测控制（MPC）原理', slug: 'model-predictive-control', description: '预测模型、滚动优化与反馈校正。', tags: ['MPC', '控制理论'] },
+  { title: '状态估计与卡尔曼滤波', slug: 'state-estimation', description: '从噪声观测中估计系统状态。', tags: ['状态估计'] },
+  { title: '阻抗控制基本原理', slug: 'impedance-control', description: '质量-阻尼-弹簧模型的交互控制。', tags: ['阻抗控制'] },
+];
+---
+<MainLayout title={category.enLabel} active="Knowledge" description={category.description}>
+  <div class="container">
+    <p class="small"><a href="/knowledge/">Knowledge</a> / {category.enLabel}</p>
+    <h1 class="page-title" style="margin-top:16px">{category.enLabel}</h1>
+    <p class="lead" style="margin-top:12px">{category.description} · 共 {entries.length} 条 <span class="badge">示例</span></p>
+    <div class="filter" style="margin-top:24px">
+      <a class="chip active" href={`/knowledge/category/${category.slug}/`}>全部 {entries.length}</a>
+      <a class="chip" href={`/knowledge/category/${category.slug}/?tag=mpc`}>MPC</a>
+      <a class="chip" href={`/knowledge/category/${category.slug}/?tag=state-estimation`}>状态估计</a>
+      <a class="chip" href={`/knowledge/category/${category.slug}/?tag=impedance-control`}>阻抗控制</a>
+    </div>
+    <section class="section">
+      {entries.map((entry) => (
+        <a class="card" style="display:block;margin-bottom:16px" href={`/knowledge/${entry.slug}/`}>
+          <div class="card-meta"><h3>{entry.title}</h3><span class="caption">2026-12-04</span></div>
+          <p class="small">{entry.description}</p>
+          <div class="card-tags">{entry.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+        </a>
+      ))}
+    </section>
+  </div>
+</MainLayout>
