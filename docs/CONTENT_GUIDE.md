@@ -1,0 +1,620 @@
+# RoboExplore 内容维护指南
+
+本文档说明如何在本地修改 RoboExplore 的网页文案、新增文章和知识条目、维护项目与资源、添加图片以及更新外部链接。
+
+相关页面和数据结构以 Astro 项目源码为准。修改完成后，应先本地预览，再执行检查、构建和 Git 推送。
+
+## 1. 项目和网站地址
+
+仓库地址：
+
+```text
+1024RobotSH/RoboExplore
+```
+
+项目仓库方式部署的公开地址：
+
+```text
+https://1024robotsh.github.io/RoboExplore/
+```
+
+本地开发地址：
+
+```text
+http://localhost:4321/RoboExplore/
+```
+
+启动本地开发服务器：
+
+```powershell
+npm install
+npm run dev
+```
+
+## 2. 修改前的基本流程
+
+1. 确信本地修改发生在公开内容范围内。
+2. 不公开单位内部结构、客户信息、工作机密、未核实履历或未授权成果。
+3. 不填写虚构的项目状态、图片、文章、论文或外部地址。
+4. 修改后运行：
+
+```powershell
+npm run check
+npm run build
+```
+
+5. 无误后提交并推送：
+
+```powershell
+git add .
+git commit -m "docs: update website content"
+git push
+```
+
+推送到 `main` 分支后，GitHub Actions 会自动部署。
+
+## 3. 修改普通网页文案
+
+普通页面文案直接修改 Astro 页面文件。
+
+| 页面 | 文件 |
+|---|---|
+| 首页 | `src/pages/index.astro` |
+| 知识库首页 | `src/pages/knowledge/index.astro` |
+| 博客首页 | `src/pages/blog/index.astro` |
+| 资源导航 | `src/pages/resources/index.astro` |
+| 项目列表 | `src/pages/projects/index.astro` |
+| 个人介绍 | `src/pages/about.astro` |
+| 404 页面 | `src/pages/404.astro` |
+
+例如修改首页标题：
+
+```astro
+<h1 id="hero-title">RoboExplore</h1>
+```
+
+修改为：
+
+```astro
+<h1 id="hero-title">我的机器人技术空间</h1>
+```
+
+保存后刷新本地页面。若文案和样式属于公共组件，优先修改对应布局或公共样式，而不是复制相同代码到多个页面。
+
+公共布局位于：
+
+```text
+src/layouts/MainLayout.astro
+```
+
+全局颜色、字体、间距和组件样式位于：
+
+```text
+src/styles/global.css
+```
+
+不得自行增加未在设计规范中定义的主题、颜色或字体。
+
+## 4. 新增博客文章
+
+博客文章使用 Markdown Content Collection。
+
+新建文件：
+
+```text
+src/content/blog/文章-slug.md
+```
+
+文件名将作为博客 URL 的一部分。例如：
+
+```text
+src/content/blog/mpc-introduction.md
+```
+
+对应公开地址：
+
+```text
+/RoboExplore/blog/mpc-introduction/
+```
+
+完整文章示例：
+
+```markdown
+---
+title: "模型预测控制 MPC 入门"
+description: "理解 MPC 的基本原理与应用场景"
+pubDate: 2026-12-05
+updatedDate: 2026-12-05
+category: control-theory
+tags:
+  - MPC
+  - Control
+  - Robotics
+draft: false
+featured: true
+readingTime: "8 分钟"
+---
+
+这里是文章正文。
+
+## 为什么需要 MPC
+
+正文段落可以直接使用 Markdown。
+
+```python
+for k in range(N):
+    cost += state_cost(x[k]) + input_cost(u[k])
+```
+```
+
+上例中的外层代码块仅用于文档展示；实际 Markdown 文件中，应使用标准三反引号包住正文代码块。
+
+### 博客必填字段
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `title` | string | 是 | 文章标题 |
+| `description` | string | 是 | 文章摘要 |
+| `pubDate` | date | 是 | 发布日期 |
+| `updatedDate` | date | 否 | 更新日期 |
+| `category` | string | 是 | 分类 ID |
+| `tags` | string array | 否 | 标签 |
+| `draft` | boolean | 是 | 草稿状态 |
+| `featured` | boolean | 否 | 是否精选 |
+| `readingTime` | string | 否 | 阅读时间 |
+
+### 草稿与精选
+
+草稿文章：
+
+```yaml
+draft: true
+```
+
+草稿不会出现在博客列表、首页、分类页或标签页，也不会生成详情页。
+
+正式文章：
+
+```yaml
+draft: false
+```
+
+精选文章：
+
+```yaml
+featured: true
+```
+
+## 5. 新增知识库条目
+
+知识条目使用 Markdown 文件：
+
+```text
+src/content/knowledge/条目-slug.md
+```
+
+示例：
+
+```markdown
+---
+title: "状态估计与卡尔曼滤波"
+description: "从噪声观测中估计系统状态"
+category: control-theory
+tags:
+  - 状态估计
+  - 卡尔曼滤波
+pubDate: 2026-12-05
+updatedDate: 2026-12-05
+order: 2
+draft: false
+featured: false
+readingTime: "7 分钟"
+---
+
+知识正文从这里开始。
+
+## 卡尔曼滤波
+
+卡尔曼滤波在预测与观测之间按协方差权重融合信息。
+```
+
+对应公开地址：
+
+```text
+/RoboExplore/knowledge/state-estimation/
+```
+
+### 知识条目必填字段
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `title` | string | 是 | 知识条目标题 |
+| `description` | string | 是 | 摘要 |
+| `category` | string | 是 | 分类 ID |
+| `tags` | string array | 否 | 标签 |
+| `pubDate` | date | 是 | 创建或发布日期 |
+| `updatedDate` | date | 否 | 更新日期 |
+| `order` | number | 否 | 分类内排序 |
+| `draft` | boolean | 是 | 草稿状态 |
+| `featured` | boolean | 否 | 是否精选 |
+| `readingTime` | string | 否 | 阅读时间 |
+
+## 6. 分类管理
+
+分类注册表位于：
+
+```text
+src/data/taxonomy.json
+```
+
+文章和知识条目的 `category` 字段只能填写分类注册表中的 `id`：
+
+```yaml
+category: control-theory
+```
+
+禁止在正文或页面中自行使用如下形式：
+
+```yaml
+category: "Control Theory"
+```
+
+当前共享分类：
+
+| ID | 英文名称 | 中文名称 |
+|---|---|---|
+| `robotics` | Robotics | 机器人学 |
+| `control-theory` | Control Theory | 控制理论 |
+| `reinforcement-learning` | Reinforcement Learning | 强化学习 |
+| `embodied-ai` | Embodied AI | 具身智能 |
+| `simulation` | Simulation | 仿真平台 |
+
+新增分类时，应先修改 `taxonomy.json`：
+
+```json
+{
+  "id": "new-category",
+  "enLabel": "New Category",
+  "zhLabel": "新分类",
+  "slug": "new-category",
+  "scope": "both",
+  "description": "分类说明"
+}
+```
+
+`scope` 可用值：
+
+- `knowledge`：仅知识库使用
+- `resources`：仅资源导航使用
+- `both`：知识库和资源导航共用
+
+新增分类后，还需要确认分类列表页、筛选逻辑和导航是否需要同步更新。
+
+## 7. 新增项目
+
+项目列表和项目状态统一维护在：
+
+```text
+src/data/projects.json
+```
+
+新增项目：
+
+```json
+{
+  "id": "my-new-project",
+  "name": "My New Project",
+  "slug": "my-new-project",
+  "summary": "项目一句话简介",
+  "description": "项目详细说明",
+  "status": "In Progress",
+  "tags": ["Python", "Robotics"],
+  "featured": true
+}
+```
+
+对应公开地址：
+
+```text
+/RoboExplore/projects/my-new-project/
+```
+
+项目状态只能使用：
+
+| 状态 | 含义 |
+|---|---|
+| `Planned` | 规划中 |
+| `In Progress` | 开发中 |
+| `Prototype` | 原型阶段 |
+| `Completed` | 已完成 |
+| `Archived` | 已归档 |
+
+不得为了填充页面而把规划项目标记为已完成。
+
+缺少 GitHub 地址时，不要填写空字符串按钮。如果后续有真实地址，可在项目详情页面中配置真实链接。
+
+涉及主业、康复机器人、客户或单位内部内容时，只发布公开审查通过的通用信息，禁止公开内部结构、算法参数、代码、客户资料或未公开成果。
+
+## 8. 新增资源
+
+资源统一维护在：
+
+```text
+src/data/resources.json
+```
+
+新增资源示例：
+
+```json
+{
+  "id": "control-theory-course",
+  "name": "Control Theory Course",
+  "description": "公开的控制理论课程资源",
+  "url": "https://example.com/control-theory",
+  "category": "control-theory",
+  "tags": ["Control", "Course"],
+  "type": "Course",
+  "language": "English",
+  "isFree": true,
+  "official": false,
+  "featured": true
+}
+```
+
+必填字段应包括：
+
+- `id`
+- `name`
+- `description`
+- `url`
+- `category`
+- `type`
+
+`url` 是实际外部地址时，发布前必须确认：
+
+- 地址格式正确。
+- 页面可公开访问。
+- 链接所属资源真实存在。
+- 官方状态和免费状态准确。
+
+若没有核实地址，使用空字符串：
+
+```json
+"url": ""
+```
+
+当前资源页面会对外部资源显示“站外链接 · 示例”弹窗，不会打开虚构网址。
+
+不要使用虚构链接代替待确认地址。
+
+## 9. 修改个人资料
+
+个人公开资料位于：
+
+```text
+src/data/profile.json
+```
+
+示例：
+
+```json
+{
+  "name": "RoboExplore",
+  "bio": "记录机器人控制、强化学习和具身智能的学习与实践。",
+  "keywords": ["Robotics", "Control", "Embodied AI"],
+  "links": []
+}
+```
+
+资料填写原则：
+
+- 不公开真实姓名，除非本人明确同意。
+- 不公开单位、客户、内部项目或敏感履历。
+- 不虚构学历、职称、奖项和工作经历。
+- 所有社交链接必须由本人提供或确认。
+- 不公开未授权的联系方式。
+
+外部链接数据应集中维护在唯一资料或资源数据源中，禁止在页面中重复硬编码相同链接。
+
+## 10. 添加图片
+
+推荐将公开图片放在：
+
+```text
+public/images/
+```
+
+目录结构建议：
+
+```text
+public/
+└── images/
+    ├── blog/
+    ├── knowledge/
+    ├── projects/
+    └── common/
+```
+
+例如保存图片：
+
+```text
+public/images/blog/mpc-diagram.png
+```
+
+在 Markdown 中引用：
+
+```markdown
+![MPC 控制流程图](/RoboExplore/images/blog/mpc-diagram.png)
+```
+
+在 Astro 页面中引用：
+
+```astro
+<img
+  src="/RoboExplore/images/projects/robot-demo.png"
+  alt="机器人项目演示界面"
+/>
+```
+
+由于网站部署在项目仓库子路径，图片地址应包含 `/RoboExplore/` 前缀。
+
+图片要求：
+
+- 使用可公开、已授权的图片。
+- 提供有意义的 `alt` 文本。
+- 对内容有补充作用时，提供图片说明。
+- 优先压缩尺寸，避免大图影响加载速度。
+- 优先使用 WebP 或压缩后的 PNG/JPEG。
+- 不上传私人照片、内部截图、客户界面或未授权论文图。
+
+开发时还可使用 Astro 的 `src/assets/` 管理需要构建优化的图片，但公开静态图片建议放在 `public/images/`。
+
+## 11. 添加外部链接
+
+外部链接包括：
+
+- GitHub
+- 知乎
+- 微信公众号
+- 技术资源
+- 项目演示地址
+- 论文或课程地址
+
+资源链接维护在：
+
+```text
+src/data/resources.json
+```
+
+个人平台链接维护在：
+
+```text
+src/data/profile.json
+```
+
+真实外部链接应使用完整地址，例如：
+
+```text
+https://github.com/用户名
+```
+
+不要使用占位符：
+
+```text
+example.com
+github.com/username
+待提供
+```
+
+打开外部链接时应使用安全属性：
+
+```html
+<a href="https://example.com" target="_blank" rel="noopener noreferrer">
+  Example
+</a>
+```
+
+如果地址尚未核实，不在正式页面中生成可点击链接。当前项目会显示站外链接示例弹窗，明确提示地址待用户提供。
+
+## 12. 内容审核清单
+
+新增或修改内容前，请逐项确认：
+
+- [ ] 标题和摘要完整。
+- [ ] 没有拼写或格式错误。
+- [ ] 分类是 taxonomy 中注册的有效 ID。
+- [ ] 草稿状态正确。
+- [ ] 没有虚构项目状态。
+- [ ] 没有虚构外部链接。
+- [ ] 图片存在且拥有公开使用权限。
+- [ ] 图片具有 `alt` 文本。
+- [ ] 不包含私人笔记或工作机密。
+- [ ] 不包含未经授权的文章、论文或截图。
+- [ ] 桌面端和移动端阅读正常。
+- [ ] 内部链接使用 `/RoboExplore/` 项目基础路径。
+
+## 13. 本地预览和检查
+
+启动开发服务器：
+
+```powershell
+npm run dev
+```
+
+检查网页和 TypeScript：
+
+```powershell
+npm run check
+```
+
+生成生产构建：
+
+```powershell
+npm run build
+```
+
+预览生产构建：
+
+```powershell
+npm run preview
+```
+
+预览成功后再提交。
+
+## 14. 提交和发布
+
+提交到 GitHub：
+
+```powershell
+git add .
+git commit -m "docs: update website content"
+git push
+```
+
+推送到 `main` 分支后，GitHub Actions 会自动：
+
+1. 安装依赖。
+2. 运行生产构建。
+3. 上传静态产物。
+4. 部署到 GitHub Pages。
+
+可在仓库的 Actions 页面查看部署结果。
+
+部署地址：
+
+```text
+https://1024robotsh.github.io/RoboExplore/
+```
+
+## 15. 常见问题
+
+### Markdown 新增后页面没有出现
+
+检查：
+
+- 文件是否位于 `src/content/blog/` 或 `src/content/knowledge/`。
+- Frontmatter 是否完整。
+- `draft` 是否为 `false`。
+- `category` 是否是有效分类 ID。
+- 是否运行了 `npm run check` 和 `npm run build`。
+
+### 分类没有出现在页面中
+
+检查 `src/data/taxonomy.json`：
+
+- `id` 是否唯一。
+- `slug` 是否使用小写英文或统一规则。
+- `scope` 是否匹配页面用途。
+
+### 图片无法显示
+
+检查：
+
+- 图片是否实际存在于 `public/images/`。
+- URL 是否包含 `/RoboExplore/` 前缀。
+- 文件名大小写是否与源码一致。
+- 图片是否被浏览器缓存。
+
+### 外部链接没有打开
+
+当前设计会优先展示“站外链接 · 示例”弹窗。只有确认真实地址并更新数据后，才能打开站外页面。

@@ -74,6 +74,8 @@ npm run preview
 - `src/data/resources.json`：资源导航数据。
 - `src/data/profile.json`：个人公开资料。
 
+详细的页面文案、Markdown、图片、外部链接和发布维护说明，请参阅 [docs/CONTENT_GUIDE.md](./docs/CONTENT_GUIDE.md)。
+
 ## 部署到 GitHub Pages
 
 当前配置使用 GitHub 项目仓库方式部署：
