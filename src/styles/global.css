@@ -135,6 +135,10 @@ h3, .card-title { font-size: 24px; line-height: 1.3; font-weight: 700; margin: 0
 .article-body { max-width: 800px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 28px; box-shadow: var(--shadow-card); }
 .article-body h2 { margin-top: 32px; font-size: 32px; }
 .article-body p { font-size: 16px; line-height: 1.7; color: var(--text-sub); }
+.article-prose { font-size: 16px; line-height: 1.7; color: var(--text-sub); }
+.article-prose h2, .article-body h2 { scroll-margin-top: 96px; }
+.article-prose pre { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--code-bg); }
+.article-prose code { font-family: "JetBrains Mono", "Consolas", monospace; font-size: 13px; }
 .formula, .code { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--code-bg); font-family: "JetBrains Mono", "Consolas", monospace; font-size: 13px; line-height: 1.7; }
 .formula { margin: 24px 0; background: var(--bg-sub); text-align: center; color: var(--accent); }
 .filter { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../../layouts/MainLayout.astro';
 import { withBase } from '../../../utils/base';
+import { getCollection } from 'astro:content';
 export function getStaticPaths() {
   return ['control-theory','robotics','simulation','reinforcement-learning'].map((slug) => ({ params: { slug } }));
 }
@@ -8,19 +9,24 @@ const { slug } = Astro.params;
 const names: Record<string,string> = {
   'control-theory':'Control Theory','robotics':'Robotics','simulation':'Simulation','reinforcement-learning':'Reinforcement Learning',
 };
+const articles = (await getCollection(
+  'blog',
+  ({ data }) => !data.draft && data.category === slug,
+)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 <MainLayout title={`${names[slug]} 博客分类`} active="Blog" description={`${names[slug]} 分类文章`}>
   <div class="container">
     <p class="small"><a href={withBase('/blog/')}>Blog</a> / {names[slug]}</p>
     <h1 class="page-title" style="margin-top:16px">{names[slug]}</h1>
-    <p class="lead" style="margin-top:12px">该分类下共 2 篇文章 <span class="badge">示例</span></p>
+    <p class="lead" style="margin-top:12px">该分类下共 {articles.length} 篇文章</p>
     <section class="section">
-      <a class="card" style="display:block;margin-bottom:16px" href={withBase('/blog/mpc-introduction/')}>
-        <h3>模型预测控制 MPC 入门</h3><p class="small">理解 MPC 的基本原理、数学形式与应用场景。</p><p class="caption">2026-12-04 · 分类 {names[slug]}</p>
-      </a>
-      <a class="card" style="display:block" href={withBase('/blog/mpc-introduction/')}>
-        <h3>从零理解状态估计</h3><p class="small">状态估计与观测噪声的基础说明。</p><p class="caption">2026-10-30 · 分类 {names[slug]}</p>
-      </a>
+      {articles.map((post) => (
+        <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/blog/${post.id}/`)}>
+          <h3>{post.data.title}</h3>
+          <p class="small">{post.data.description}</p>
+          <p class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · 分类 {names[slug]}</p>
+        </a>
+      ))}
     </section>
   </div>
 </MainLayout>

@@ -1,16 +1,21 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { withBase } from '../../utils/base';
-const articles = [
-  ['模型预测控制 MPC 入门','2026-12-04','Control Theory','MPC','8 分钟'],
-  ['阻抗控制中的刚度调节','2026-11-28','Control Theory','阻抗控制','6 分钟'],
-  ['MuJoCo 仿真环境搭建','2026-11-20','Simulation','MuJoCo','6 分钟'],
-  ['PPO 训练机器人步态的坑','2026-11-12','Reinforcement Learning','PPO','7 分钟'],
-];
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const categoryNames: Record<string, string> = {
+  robotics: 'Robotics',
+  'control-theory': 'Control Theory',
+  'reinforcement-learning': 'Reinforcement Learning',
+  'embodied-ai': 'Embodied AI',
+  simulation: 'Simulation',
+};
 ---
 <MainLayout title="博客" active="Blog" description="机器人控制、强化学习和具身智能技术文章">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">4 篇文章 · 示例</span></div>
+    <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">{articles.length} 篇公开文章</span></div>
     <div class="filter" style="margin-top:24px">
       <a class="chip active" href={withBase('/blog/')}>全部</a>
       <a class="chip" href={withBase('/blog/category/control-theory/')}>Control Theory</a>
@@ -18,11 +23,12 @@ const articles = [
       <a class="chip" href={withBase('/blog/category/simulation/')}>Simulation</a>
     </div>
     <section class="section">
-      {articles.map(([title, date, category, tag, readTime]) => (
-        <a class="card" style="display:block;margin-bottom:16px" href={withBase('/blog/mpc-introduction/')}>
-          <div class="card-meta"><h3>{title}</h3><span class="caption">{date} · {readTime}</span></div>
-          <p class="small" style="margin-top:12px">分类：{category}</p>
-          <div class="card-tags"><span class="tag">{category}</span><span class="tag">{tag}</span></div>
+      {articles.map((post) => (
+        <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/blog/${post.id}/`)}>
+          <div class="card-meta"><h3>{post.data.title}</h3><span class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · {post.data.readingTime ?? '阅读时间待补充'}</span></div>
+          <p class="small" style="margin-top:12px">{post.data.description}</p>
+          <p class="small" style="margin-top:12px">分类：{categoryNames[post.data.category]}</p>
+          <div class="card-tags"><span class="tag">{categoryNames[post.data.category]}</span>{post.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
         </a>
       ))}
     </section>

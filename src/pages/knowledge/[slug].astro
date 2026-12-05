@@ -1,16 +1,19 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { withBase } from '../../utils/base';
+import { getCollection, render } from 'astro:content';
 
-export function getStaticPaths() {
-  return [
-    'model-predictive-control',
-    'state-estimation',
-    'impedance-control',
-  ].map((slug) => ({ params: { slug } }));
+export async function getStaticPaths() {
+  const entries = await getCollection('knowledge', ({ data }) => !data.draft);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const pubDate = entry.data.pubDate.toLocaleDateString('zh-CN');
+const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
 ---
-<MainLayout title="模型预测控制（MPC）原理" active="Knowledge" description="理解 MPC 的预测模型、滚动优化与反馈校正">
+<MainLayout title={entry.data.title} active="Knowledge" description={entry.data.description}>
   <div class="container">
     <div class="knowledge-layout">
       <aside class="knowledge-side">
@@ -25,21 +28,15 @@ export function getStaticPaths() {
       </aside>
       <article class="article-card">
         <div class="card-tags" style="margin-top:0">
-          <a class="tag" href={withBase('/knowledge/category/control-theory/')}>Control Theory</a>
-          <a class="tag" href={withBase('/tags/mpc/')}>MPC</a>
+          <a class="tag" href={withBase(`/knowledge/category/${entry.data.category}/`)}>{entry.data.category}</a>
+          {entry.data.tags.map((tag) => (
+            <a class="tag" href={withBase(`/tags/${encodeURIComponent(tag.toLowerCase())}/`)}>{tag}</a>
+          ))}
         </div>
-        <h1 class="page-title" style="font-size:48px;margin-top:16px">模型预测控制（MPC）原理</h1>
-        <p class="caption" style="margin-top:16px">2026-12-04 · 8 分钟 · 更新于 2026-12-04</p>
+        <h1 class="page-title" style="font-size:48px;margin-top:16px">{entry.data.title}</h1>
+        <p class="caption" style="margin-top:16px">{pubDate} · {entry.data.readingTime ?? '阅读时间待补充'}{updatedDate ? ` · 更新于 ${updatedDate}` : ''}</p>
         <div style="height:1px;background:var(--border);margin:24px 0"></div>
-        <p class="text">模型预测控制通过在线求解有限时域最优控制问题，利用系统模型预测未来状态，并在每个采样时刻滚动执行第一步控制量。</p>
-        <div class="formula">min<sub>u</sub> Σ<sub>k=0</sub><sup>N-1</sup> (‖x<sub>k</sub>−x<sub>r</sub>‖<sub>Q</sub>² + ‖u<sub>k</sub>‖<sub>R</sub>²)</div>
-        <h2>1. 预测模型</h2>
-        <p>使用离散状态方程描述系统演化，预测时域 N 决定优化问题的规模。</p>
-        <div class="code"># 离散状态空间模型<br/>x[k+1] = A·x[k] + B·u[k]<br/>y[k] = C·x[k] + D·u[k]</div>
-        <h2>2. 滚动优化</h2>
-        <p>每步仅执行最优序列的第一个控制输入，下一时刻基于新观测重新求解，形成反馈校正。</p>
-        <h2>3. 约束处理</h2>
-        <p>可直接处理输入幅值、变化率与状态约束，这是 MPC 相对 PID 的关键优势。</p>
+        <div class="article-prose"><Content /></div>
       </article>
       <aside class="knowledge-toc">
         <p class="caption" style="color:var(--accent)">本页目录</p>

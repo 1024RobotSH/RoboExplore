@@ -1,19 +1,31 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { withBase } from '../../utils/base';
+import { getCollection } from 'astro:content';
 export function getStaticPaths() {
   return ['mpc','state-estimation','impedance-control'].map((slug) => ({ params: { slug } }));
 }
 const { slug } = Astro.params;
+const normalizedTag = decodeURIComponent(slug).toLowerCase();
+const blogPosts = await getCollection('blog', ({ data }) => (
+  !data.draft && data.tags.some((tag) => tag.toLowerCase() === normalizedTag)
+));
+const knowledgeEntries = await getCollection('knowledge', ({ data }) => (
+  !data.draft && data.tags.some((tag) => tag.toLowerCase() === normalizedTag)
+));
 ---
 <MainLayout title={`标签 ${slug}`} description={`${slug} 标签聚合`}>
   <div class="container">
-    <div class="card-meta"><span class="tag">{slug}</span><span class="caption">共 4 条内容 · 示例</span></div>
+    <div class="card-meta"><span class="tag">{slug}</span><span class="caption">共 {blogPosts.length + knowledgeEntries.length} 条内容</span></div>
     <h1 class="page-title" style="margin-top:16px">标签：{slug}</h1>
     <p class="lead" style="margin-top:12px">聚合所有带有该标签的文章与知识条目。</p>
     <section class="section grid2">
-      <a class="card" href={withBase('/blog/mpc-introduction/')}><h3>模型预测控制 MPC 入门</h3><p class="small">Blog · 2026-12-04</p></a>
-      <a class="card" href={withBase('/knowledge/model-predictive-control/')}><h3>模型预测控制（MPC）原理</h3><p class="small">Knowledge · 2026-12-04</p></a>
+      {blogPosts.map((post) => (
+        <a class="card" href={withBase(`/blog/${post.id}/`)}><h3>{post.data.title}</h3><p class="small">Blog · {post.data.pubDate.toLocaleDateString('zh-CN')}</p></a>
+      ))}
+      {knowledgeEntries.map((entry) => (
+        <a class="card" href={withBase(`/knowledge/${entry.id}/`)}><h3>{entry.data.title}</h3><p class="small">Knowledge · {entry.data.pubDate.toLocaleDateString('zh-CN')}</p></a>
+      ))}
     </section>
   </div>
 </MainLayout>

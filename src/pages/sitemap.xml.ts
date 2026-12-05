@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 
 const pages = [
   '/', '/knowledge/', '/knowledge/category/control-theory/',
@@ -7,8 +8,14 @@ const pages = [
   '/projects/imu-motion-recognition/', '/about/', '/404.html',
 ];
 
-export const GET: APIRoute = () => {
-  const urls = pages.map((path) =>
+export const GET: APIRoute = async () => {
+  const blogPosts = await getCollection('blog', ({ data }) => !data.draft);
+  const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.draft);
+  const dynamicPages = [
+    ...blogPosts.map((post) => `/blog/${post.id}/`),
+    ...knowledgeEntries.map((entry) => `/knowledge/${entry.id}/`),
+  ];
+  const urls = [...pages, ...dynamicPages].map((path) =>
     `  <url><loc>https://1024RobotSH.github.io/RoboExplore${path}</loc></url>`
   ).join('\n');
   return new Response(

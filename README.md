@@ -59,6 +59,7 @@ npm run preview
 ├── public/                       # robots.txt、图标等公开静态资源
 ├── src/
 │   ├── data/                     # 分类、项目、资源和个人资料 JSON
+│   ├── content/                  # 博客和知识库 Markdown 正文
 │   ├── layouts/                  # 页面公共布局
 │   ├── pages/                    # 首页和各路由页面
 │   └── styles/global.css         # 全局 Design Tokens 和页面样式
@@ -116,3 +117,57 @@ https://1024RobotSH.github.io/RoboExplore/
 - [ ] 已确认图片、文章和论文的使用权限。
 - [ ] 已确认网站标题、简介和个人资料准确。
 - [ ] 已确认桌面端和移动端页面无横向溢出。
+
+## 添加博客或知识正文
+
+博客 Markdown 文件放置在 `src/content/blog/`。
+
+知识 Markdown 文件放置在 `src/content/knowledge/`。
+
+博客文件示例：
+
+```markdown
+---
+title: "文章标题"
+description: "文章摘要"
+pubDate: 2026-12-05
+category: control-theory
+tags:
+  - MPC
+draft: false
+featured: true
+readingTime: "8 分钟"
+---
+
+正文从这里开始。
+```
+
+知识文件示例：
+
+```markdown
+---
+title: "知识条目标题"
+description: "知识条目摘要"
+category: control-theory
+tags:
+  - MPC
+pubDate: 2026-12-05
+draft: false
+featured: false
+readingTime: "7 分钟"
+---
+
+知识正文从这里开始。
+```
+
+分类只能使用：
+
+```text
+robotics
+control-theory
+reinforcement-learning
+embodied-ai
+simulation
+```
+
+新增文件后运行 `npm run check` 和 `npm run build`。`draft: true` 的内容不会生成公开详情页，也不会出现在博客或知识库列表中。

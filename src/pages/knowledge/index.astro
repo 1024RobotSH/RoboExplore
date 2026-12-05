@@ -2,11 +2,15 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import taxonomy from '../../data/taxonomy.json';
 import { withBase } from '../../utils/base';
+import { getCollection } from 'astro:content';
 const categories = taxonomy.filter((item) => item.scope === 'both');
+const entries = (await getCollection('knowledge', ({ data }) => !data.draft))
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const featured = entries.filter((entry) => entry.data.featured);
 ---
 <MainLayout title="知识库" active="Knowledge" description="机器人与智能技术结构化知识库">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Knowledge</h1><p class="lead" style="margin:12px 0 0">结构化概念、原理、公式与算法索引。</p></div><span class="caption">5 分类 · 12 条目</span></div>
+    <div class="section-head"><div><h1 class="page-title">Knowledge</h1><p class="lead" style="margin:12px 0 0">结构化概念、原理、公式与算法索引。</p></div><span class="caption">5 分类 · {entries.length} 条公开条目</span></div>
     <section class="section">
       <h2>分类浏览</h2>
       <div class="grid3" style="margin-top:24px">
@@ -22,10 +26,12 @@ const categories = taxonomy.filter((item) => item.scope === 'both');
     </section>
     <section class="section">
       <h2>精选条目</h2>
-      <a class="card" style="display:block;margin-top:24px" href={withBase('/knowledge/model-predictive-control/')}>
-        <div class="card-meta"><h3>模型预测控制（MPC）原理</h3><span class="tag">Featured</span></div>
-        <p class="small">预测模型、滚动优化与反馈校正三个核心环节。</p>
-      </a>
+      {featured.map((entry) => (
+        <a class="card" style="display:block;margin-top:24px" href={withBase(`/knowledge/${entry.id}/`)}>
+          <div class="card-meta"><h3>{entry.data.title}</h3><span class="tag">Featured</span></div>
+          <p class="small">{entry.data.description}</p>
+        </a>
+      ))}
     </section>
   </div>
 </MainLayout>

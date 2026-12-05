@@ -2,6 +2,7 @@
 import MainLayout from '../../../layouts/MainLayout.astro';
 import taxonomy from '../../../data/taxonomy.json';
 import { withBase } from '../../../utils/base';
+import { getCollection } from 'astro:content';
 
 export function getStaticPaths() {
   return taxonomy.filter((item) => item.scope === 'both').map((item) => ({
@@ -11,11 +12,10 @@ export function getStaticPaths() {
 }
 
 const { category } = Astro.props;
-const entries = [
-  { title: '模型预测控制（MPC）原理', slug: 'model-predictive-control', description: '预测模型、滚动优化与反馈校正。', tags: ['MPC', '控制理论'] },
-  { title: '状态估计与卡尔曼滤波', slug: 'state-estimation', description: '从噪声观测中估计系统状态。', tags: ['状态估计'] },
-  { title: '阻抗控制基本原理', slug: 'impedance-control', description: '质量-阻尼-弹簧模型的交互控制。', tags: ['阻抗控制'] },
-];
+const entries = (await getCollection(
+  'knowledge',
+  ({ data }) => !data.draft && data.category === category.id,
+)).sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
 <MainLayout title={category.enLabel} active="Knowledge" description={category.description}>
   <div class="container">
@@ -30,10 +30,10 @@ const entries = [
     </div>
     <section class="section">
       {entries.map((entry) => (
-        <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/knowledge/${entry.slug}/`)}>
-          <div class="card-meta"><h3>{entry.title}</h3><span class="caption">2026-12-04</span></div>
-          <p class="small">{entry.description}</p>
-          <div class="card-tags">{entry.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+        <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/knowledge/${entry.id}/`)}>
+          <div class="card-meta"><h3>{entry.data.title}</h3><span class="caption">{entry.data.pubDate.toLocaleDateString('zh-CN')}</span></div>
+          <p class="small">{entry.data.description}</p>
+          <div class="card-tags">{entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
         </a>
       ))}
     </section>

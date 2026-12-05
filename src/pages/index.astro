@@ -2,6 +2,12 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import projects from '../data/projects.json';
 import { withBase } from '../utils/base';
+import { getCollection } from 'astro:content';
+
+const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.draft);
 ---
 
 <MainLayout title="首页" active="Home" description="RoboExplore 机器人、控制、强化学习和具身智能技术门户">
@@ -66,13 +72,14 @@ import { withBase } from '../utils/base';
     <section class="section grid2" aria-label="内容入口">
       <a class="card" href={withBase('/blog/')}>
         <h2>Latest Articles</h2>
-        <p class="small">最近发布的公开文章 <span class="badge">示例</span></p>
-        <p class="small"><strong>模型预测控制 MPC 入门</strong><br/>2026-12-04</p>
-        <p class="small"><strong>阻抗控制中的刚度调节</strong><br/>2026-11-28</p>
+        <p class="small">最近发布的公开文章</p>
+        {latestPosts.map((post) => (
+          <p class="small"><strong>{post.data.title}</strong><br/>{post.data.pubDate.toLocaleDateString('zh-CN')}</p>
+        ))}
       </a>
       <a class="card" href={withBase('/knowledge/')}>
         <h2>Knowledge Hub</h2>
-        <p class="small">结构化知识体系，5 个分类 · 12 条目 <span class="badge">示例</span></p>
+        <p class="small">结构化知识体系，5 个分类 · {knowledgeEntries.length} 条公开条目</p>
         <div class="card-tags">
           <span class="tag">Robotics 4</span><span class="tag">Control Theory 3</span>
           <span class="tag">RL 2</span><span class="tag">Embodied AI 2</span>
