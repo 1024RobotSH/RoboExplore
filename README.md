@@ -2,6 +2,16 @@
 
 RoboExplore 是一个面向机器人、控制理论、强化学习和具身智能的个人技术门户。项目使用 Astro、TypeScript、Tailwind CSS 和 JSON/Markdown 静态内容构建。
 
+## 项目入口
+
+- **在线地址：** [RoboExplore 个人技术门户](https://1024robotsh.github.io/RoboExplore/)
+- **产品需求文档（PRD）：** [RoboExplore-PRD-v1.0.md](./docs/specs/RoboExplore-PRD-v1.0.md)
+- **UI 设计文档：** [RoboExplore-DESIGN.md](./docs/specs/RoboExplore-DESIGN.md)
+- **UI 设计稿与可点击原型：** [RoboExplore-UI设计稿.html](./docs/specs/RoboExplore-UI设计稿.html)
+- **内容维护指南：** [CONTENT_GUIDE.md](./docs/CONTENT_GUIDE.md)
+
+PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视觉 Token；UI 设计稿用于查看页面示例与交互原型；内容维护指南说明如何编辑和发布网站内容。
+
 ## 功能范围
 
 - 固定的深色框架与浅色内容区混合主题。
