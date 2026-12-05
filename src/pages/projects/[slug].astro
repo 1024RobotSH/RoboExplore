@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import projects from '../../data/projects.json';
+import { withBase } from '../../utils/base';
 export function getStaticPaths() {
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
@@ -19,7 +20,7 @@ const { project } = Astro.props;
       <h2>已知限制</h2><p>设计稿中的项目数据仅用于界面演示，正式发布前需核实可公开范围。</p>
       <div class="actions">
         <button class="button primary" type="button" data-external={`${project.name} GitHub`}>GitHub · 待提供</button>
-        <a class="button secondary" href="/projects/">返回项目列表</a>
+        <a class="button secondary" href={withBase('/projects/')}>返回项目列表</a>
       </div>
     </div>
   </div>

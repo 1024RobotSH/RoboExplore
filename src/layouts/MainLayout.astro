@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { withBase } from '../utils/base';
 
 interface Props {
   title: string;
@@ -29,7 +30,7 @@ const {
   <body>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="/" aria-label="RoboExplore 首页">
+        <a class="brand" href={withBase('/')} aria-label="RoboExplore 首页">
           <span class="brand-mark">RE</span>
           <span>RoboExplore</span>
         </a>
@@ -42,7 +43,7 @@ const {
             ['Projects', '/projects/'],
             ['About', '/about/'],
           ].map(([label, href]) => (
-            <a class:list={{ active: active === label }} href={href}>{label}</a>
+            <a class:list={{ active: active === label }} href={withBase(href)}>{label}</a>
           ))}
         </nav>
         <button class="menu-button" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
@@ -68,7 +69,7 @@ const {
           ['Projects', '/projects/'],
           ['About', '/about/'],
         ].map(([label, href]) => (
-          <a href={href}>{label}</a>
+          <a href={withBase(href)}>{label}</a>
         ))}
       </nav>
     </div>
@@ -80,7 +81,7 @@ const {
     <footer class="site-footer">
       <div class="footer-inner">
         <span>RoboExplore · Explore Robotics, Control & Intelligence</span>
-        <a href="/about/">About</a>
+        <a href={withBase('/about/')}>About</a>
         <span>© 2026 · 示例内容</span>
       </div>
     </footer>

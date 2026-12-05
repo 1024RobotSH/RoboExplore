@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import { withBase } from '../../utils/base';
 
 export function getStaticPaths() {
   return [
@@ -15,17 +16,17 @@ export function getStaticPaths() {
       <aside class="knowledge-side">
         <p class="caption" style="color:var(--accent)">分类目录</p>
         <div class="small" style="display:grid;gap:16px;margin-top:16px">
-          <a href="/knowledge/">全部知识</a>
-          <a href="/knowledge/category/robotics/">Robotics</a>
-          <a href="/knowledge/category/control-theory/" style="color:var(--accent)">Control Theory</a>
-          <a href="/knowledge/category/reinforcement-learning/">Reinforcement Learning</a>
-          <a href="/knowledge/category/embodied-ai/">Embodied AI</a>
+          <a href={withBase('/knowledge/')}>全部知识</a>
+          <a href={withBase('/knowledge/category/robotics/')}>Robotics</a>
+          <a href={withBase('/knowledge/category/control-theory/')} style="color:var(--accent)">Control Theory</a>
+          <a href={withBase('/knowledge/category/reinforcement-learning/')}>Reinforcement Learning</a>
+          <a href={withBase('/knowledge/category/embodied-ai/')}>Embodied AI</a>
         </div>
       </aside>
       <article class="article-card">
         <div class="card-tags" style="margin-top:0">
-          <a class="tag" href="/knowledge/category/control-theory/">Control Theory</a>
-          <a class="tag" href="/tags/mpc/">MPC</a>
+          <a class="tag" href={withBase('/knowledge/category/control-theory/')}>Control Theory</a>
+          <a class="tag" href={withBase('/tags/mpc/')}>MPC</a>
         </div>
         <h1 class="page-title" style="font-size:48px;margin-top:16px">模型预测控制（MPC）原理</h1>
         <p class="caption" style="margin-top:16px">2026-12-04 · 8 分钟 · 更新于 2026-12-04</p>

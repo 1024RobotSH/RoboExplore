@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import { withBase } from '../../utils/base';
 const articles = [
   ['模型预测控制 MPC 入门','2026-12-04','Control Theory','MPC','8 分钟'],
   ['阻抗控制中的刚度调节','2026-11-28','Control Theory','阻抗控制','6 分钟'],
@@ -11,14 +12,14 @@ const articles = [
   <div class="container">
     <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">4 篇文章 · 示例</span></div>
     <div class="filter" style="margin-top:24px">
-      <a class="chip active" href="/blog/">全部</a>
-      <a class="chip" href="/blog/category/control-theory/">Control Theory</a>
-      <a class="chip" href="/blog/category/robotics/">Robotics</a>
-      <a class="chip" href="/blog/category/simulation/">Simulation</a>
+      <a class="chip active" href={withBase('/blog/')}>全部</a>
+      <a class="chip" href={withBase('/blog/category/control-theory/')}>Control Theory</a>
+      <a class="chip" href={withBase('/blog/category/robotics/')}>Robotics</a>
+      <a class="chip" href={withBase('/blog/category/simulation/')}>Simulation</a>
     </div>
     <section class="section">
       {articles.map(([title, date, category, tag, readTime]) => (
-        <a class="card" style="display:block;margin-bottom:16px" href="/blog/mpc-introduction/">
+        <a class="card" style="display:block;margin-bottom:16px" href={withBase('/blog/mpc-introduction/')}>
           <div class="card-meta"><h3>{title}</h3><span class="caption">{date} · {readTime}</span></div>
           <p class="small" style="margin-top:12px">分类：{category}</p>
           <div class="card-tags"><span class="tag">{category}</span><span class="tag">{tag}</span></div>
