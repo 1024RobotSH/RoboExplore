@@ -10,6 +10,7 @@ tags:
   - Robotics
 draft: false
 featured: true
+example: true
 readingTime: "8 分钟"
 ---
 

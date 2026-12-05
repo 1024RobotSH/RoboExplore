@@ -1,6 +1,22 @@
 {
-  "name": "RoboExplore",
-  "bio": "记录机器人控制、强化学习、具身智能及相关技术的学习与实践。",
-  "keywords": ["Robotics", "Control", "Reinforcement Learning", "Embodied AI"],
-  "links": []
+  "name": "1024Robot",
+  "bio": "人生如旅，步履不停，在机器人世界里探索前行！",
+  "keywords": ["机器人技术", "控制理论", "嵌入式开发"],
+  "links": [
+    {
+      "platform": "GitHub",
+      "label": "GitHub",
+      "url": "https://github.com/1024RobotSH/RoboExplore"
+    },
+    {
+      "platform": "知乎",
+      "label": "知乎：萧然",
+      "url": null
+    },
+    {
+      "platform": "微信公众号",
+      "label": "微信公众号：1024Robot",
+      "url": null
+    }
+  ]
 }

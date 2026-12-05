@@ -132,6 +132,7 @@ tags:
   - Robotics
 draft: false
 featured: true
+example: false
 readingTime: "8 分钟"
 ---
 
@@ -161,6 +162,7 @@ for k in range(N):
 | `tags` | string array | 否 | 标签 |
 | `draft` | boolean | 是 | 草稿状态 |
 | `featured` | boolean | 否 | 是否精选 |
+| `example` | boolean | 否 | 是否为演示占位内容；正式内容省略或设为 `false` |
 | `readingTime` | string | 否 | 阅读时间 |
 
 ### 草稿与精选
@@ -172,6 +174,14 @@ draft: true
 ```
 
 草稿不会出现在博客列表、首页、分类页或标签页，也不会生成详情页。
+
+演示占位文章可设置：
+
+```yaml
+example: true
+```
+
+网站会显示示例标识。当前仓库中的演示文章和知识条目均已标为示例；新增真实公开内容时应省略此字段或设置为 `false`。
 
 正式文章：
 
@@ -208,6 +218,7 @@ updatedDate: 2026-12-05
 order: 2
 draft: false
 featured: false
+example: false
 readingTime: "7 分钟"
 ---
 
@@ -237,6 +248,7 @@ readingTime: "7 分钟"
 | `order` | number | 否 | 分类内排序 |
 | `draft` | boolean | 是 | 草稿状态 |
 | `featured` | boolean | 否 | 是否精选 |
+| `example` | boolean | 否 | 是否为演示占位内容；正式内容省略或设为 `false` |
 | `readingTime` | string | 否 | 阅读时间 |
 
 ## 6. 分类管理
@@ -309,9 +321,12 @@ src/data/projects.json
   "description": "项目详细说明",
   "status": "In Progress",
   "tags": ["Python", "Robotics"],
-  "featured": true
+  "featured": true,
+  "example": false
 }
 ```
+
+项目 JSON 中 `example: true` 表示这是界面占位项目，而非真实项目。当前项目候选经确认均不是真实项目；完成核实前请保留示例标记，不要作为实际履历或成果宣传。
 
 对应公开地址：
 
@@ -357,9 +372,12 @@ src/data/resources.json
   "language": "English",
   "isFree": true,
   "official": false,
-  "featured": true
+  "featured": true,
+  "example": false
 }
 ```
+
+当前仓库中的资源是示例数据。真实资源需在核实名称、简介、免费/官方状态和可访问 URL 后，设置 `example: false` 或删除该字段。
 
 必填字段应包括：
 
@@ -399,10 +417,21 @@ src/data/profile.json
 
 ```json
 {
-  "name": "RoboExplore",
-  "bio": "记录机器人控制、强化学习和具身智能的学习与实践。",
-  "keywords": ["Robotics", "Control", "Embodied AI"],
-  "links": []
+  "name": "你的公开显示名称",
+  "bio": "你的公开个人简介",
+  "keywords": ["机器人技术", "控制理论"],
+  "links": [
+    {
+      "platform": "GitHub",
+      "label": "GitHub",
+      "url": "https://github.com/你的账号"
+    },
+    {
+      "platform": "知乎",
+      "label": "知乎账号名称",
+      "url": null
+    }
+  ]
 }
 ```
 
@@ -415,6 +444,7 @@ src/data/profile.json
 - 不公开未授权的联系方式。
 
 外部链接数据应集中维护在唯一资料或资源数据源中，禁止在页面中重复硬编码相同链接。
+主页 URL 未确认时使用 `null`；页面只展示平台名称，不显示可点击的假链接。填写真实 URL 并确认公开后，该平台才会生成外链。
 
 ## 10. 添加图片
 

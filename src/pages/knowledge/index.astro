@@ -14,21 +14,24 @@ const featured = entries.filter((entry) => entry.data.featured);
     <section class="section">
       <h2>分类浏览</h2>
       <div class="grid3" style="margin-top:24px">
-        {categories.map((category, index) => (
+        {categories.map((category) => {
+          const count = entries.filter((entry) => entry.data.category === category.id).length;
+          return (
           <a class="card" href={withBase(`/knowledge/category/${category.slug}/`)}>
-            <div class="card-meta"><span class="tag">{category.zhLabel}</span><span class="tag">{[4,3,2,2,1][index]} 条</span></div>
+            <div class="card-meta"><span class="tag">{category.zhLabel}</span><span class="tag">{count} 条</span></div>
             <h3 class="card-title" style="margin-top:16px">{category.enLabel}</h3>
             <p class="small">{category.description}</p>
             <p class="caption" style="margin-top:16px">id: {category.id}</p>
           </a>
-        ))}
+          );
+        })}
       </div>
     </section>
     <section class="section">
       <h2>精选条目</h2>
       {featured.map((entry) => (
         <a class="card" style="display:block;margin-top:24px" href={withBase(`/knowledge/${entry.id}/`)}>
-          <div class="card-meta"><h3>{entry.data.title}</h3><span class="tag">Featured</span></div>
+          <div class="card-meta"><h3>{entry.data.title}</h3><span>{entry.data.example && <span class="badge">示例</span>} <span class="tag">Featured</span></span></div>
           <p class="small">{entry.data.description}</p>
         </a>
       ))}

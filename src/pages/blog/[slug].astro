@@ -33,6 +33,7 @@ const categorySlug = post.data.category;
       <h1 class="page-title" style="margin-top:16px">{post.data.title}</h1>
       <p class="lead" style="margin-top:12px">{post.data.description}</p>
       <p class="caption" style="margin-top:16px">{pubDate} · {post.data.readingTime ?? '阅读时间待补充'}{updatedDate ? ` · 更新于 ${updatedDate}` : ''}</p>
+      {post.data.example && <p class="caption"><span class="badge">演示文章，非真实发布内容</span></p>}
       <div style="height:1px;background:var(--border);margin:24px 0"></div>
       <Content />
     </article>

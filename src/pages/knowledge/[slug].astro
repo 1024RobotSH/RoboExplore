@@ -35,6 +35,7 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
         </div>
         <h1 class="page-title" style="font-size:48px;margin-top:16px">{entry.data.title}</h1>
         <p class="caption" style="margin-top:16px">{pubDate} · {entry.data.readingTime ?? '阅读时间待补充'}{updatedDate ? ` · 更新于 ${updatedDate}` : ''}</p>
+        {entry.data.example && <p class="caption"><span class="badge">演示条目，非正式知识内容</span></p>}
         <div style="height:1px;background:var(--border);margin:24px 0"></div>
         <div class="article-prose"><Content /></div>
       </article>

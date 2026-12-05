@@ -16,7 +16,7 @@ import resources from '../../data/resources.json';
       <div class="grid3" id="resource-grid">
         {resources.map((resource) => (
           <button class="card" type="button" style="text-align:left" data-resource-category={resource.category} data-external={resource.name}>
-            <div class="card-meta"><span class="tag">{resource.type}</span><span class="tag">{resource.category}</span></div>
+            <div class="card-meta"><span class="tag">{resource.type}</span><span class="tag">{resource.category}</span>{resource.example && <span class="badge">示例</span>}</div>
             <h3 class="card-title" style="margin-top:16px">{resource.name}</h3>
             <p class="small">{resource.description}</p>
           </button>

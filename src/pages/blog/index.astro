@@ -15,7 +15,7 @@ const categoryNames: Record<string, string> = {
 ---
 <MainLayout title="博客" active="Blog" description="机器人控制、强化学习和具身智能技术文章">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">{articles.length} 篇公开文章</span></div>
+    <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">{articles.length} 篇文章 · 示例数据</span></div>
     <div class="filter" style="margin-top:24px">
       <a class="chip active" href={withBase('/blog/')}>全部</a>
       <a class="chip" href={withBase('/blog/category/control-theory/')}>Control Theory</a>
@@ -26,6 +26,7 @@ const categoryNames: Record<string, string> = {
       {articles.map((post) => (
         <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/blog/${post.id}/`)}>
           <div class="card-meta"><h3>{post.data.title}</h3><span class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · {post.data.readingTime ?? '阅读时间待补充'}</span></div>
+          {post.data.example && <span class="badge" style="margin-top:12px">演示文章，非真实发布内容</span>}
           <p class="small" style="margin-top:12px">{post.data.description}</p>
           <p class="small" style="margin-top:12px">分类：{categoryNames[post.data.category]}</p>
           <div class="card-tags"><span class="tag">{categoryNames[post.data.category]}</span>{post.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>

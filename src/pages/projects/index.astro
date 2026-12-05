@@ -9,7 +9,7 @@ import { withBase } from '../../utils/base';
     <section class="section grid3">
       {projects.map((project) => (
         <a class="card" href={withBase(`/projects/${project.slug}/`)}>
-          <div class="card-meta"><span class="tag">{project.status}</span><span class="badge">示例</span></div>
+          <div class="card-meta"><span class="tag">{project.status}</span>{project.example && <span class="badge">示例项目</span>}</div>
           <h3 class="card-title" style="margin-top:16px">{project.name}</h3>
           <p class="small">{project.summary}</p>
           <div class="card-tags">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>

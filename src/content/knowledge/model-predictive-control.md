@@ -10,6 +10,7 @@ updatedDate: 2026-12-04
 order: 1
 draft: false
 featured: true
+example: true
 readingTime: "8 分钟"
 ---
 

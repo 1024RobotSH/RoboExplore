@@ -8,6 +8,7 @@ tags:
   - Simulation
 draft: false
 featured: false
+example: true
 readingTime: "6 分钟"
 ---
 

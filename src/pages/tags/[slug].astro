@@ -21,10 +21,10 @@ const knowledgeEntries = await getCollection('knowledge', ({ data }) => (
     <p class="lead" style="margin-top:12px">聚合所有带有该标签的文章与知识条目。</p>
     <section class="section grid2">
       {blogPosts.map((post) => (
-        <a class="card" href={withBase(`/blog/${post.id}/`)}><h3>{post.data.title}</h3><p class="small">Blog · {post.data.pubDate.toLocaleDateString('zh-CN')}</p></a>
+        <a class="card" href={withBase(`/blog/${post.id}/`)}><h3>{post.data.title}</h3><p class="small">Blog · {post.data.pubDate.toLocaleDateString('zh-CN')} {post.data.example ? '· 示例' : ''}</p></a>
       ))}
       {knowledgeEntries.map((entry) => (
-        <a class="card" href={withBase(`/knowledge/${entry.id}/`)}><h3>{entry.data.title}</h3><p class="small">Knowledge · {entry.data.pubDate.toLocaleDateString('zh-CN')}</p></a>
+        <a class="card" href={withBase(`/knowledge/${entry.id}/`)}><h3>{entry.data.title}</h3><p class="small">Knowledge · {entry.data.pubDate.toLocaleDateString('zh-CN')} {entry.data.example ? '· 示例' : ''}</p></a>
       ))}
     </section>
   </div>

@@ -1,8 +1,8 @@
 [
-  {"id":"mujoco","name":"MuJoCo","description":"物理仿真与机器人研究平台","url":"","category":"simulation","tags":["Physics","Robotics","Simulation"],"type":"Tool","language":"English","isFree":true,"official":true,"featured":true},
-  {"id":"isaac-gym","name":"Isaac Gym","description":"用于大规模机器人强化学习的仿真环境","url":"","category":"simulation","tags":["RL","GPU","Simulation"],"type":"Tool","language":"English","isFree":true,"official":true,"featured":true},
-  {"id":"ppo","name":"PPO Resources","description":"近端策略优化算法资料与实践入口","url":"","category":"reinforcement-learning","tags":["PPO","RL"],"type":"Course","language":"English","isFree":true,"official":false,"featured":true},
-  {"id":"control-theory-notes","name":"Control Theory Notes","description":"控制理论概念、公式与课程资料索引","url":"","category":"control-theory","tags":["MPC","Control"],"type":"Course","language":"English","isFree":true,"official":false,"featured":false},
-  {"id":"vla-survey","name":"VLA Survey","description":"视觉-语言-动作模型研究资料","url":"","category":"embodied-ai","tags":["VLA","VLM"],"type":"Paper","language":"English","isFree":true,"official":false,"featured":false},
-  {"id":"robotics-kinematics","name":"Robotics Kinematics","description":"运动学基础与机器人建模资源","url":"","category":"robotics","tags":["Kinematics","Robotics"],"type":"Course","language":"English","isFree":true,"official":false,"featured":false}
+  {"id":"mujoco","name":"MuJoCo","description":"物理仿真与机器人研究平台","url":"","category":"simulation","tags":["Physics","Robotics","Simulation"],"type":"Tool","language":"English","isFree":true,"official":true,"featured":true,"example":true},
+  {"id":"isaac-gym","name":"Isaac Gym","description":"用于大规模机器人强化学习的仿真环境","url":"","category":"simulation","tags":["RL","GPU","Simulation"],"type":"Tool","language":"English","isFree":true,"official":true,"featured":true,"example":true},
+  {"id":"ppo","name":"PPO Resources","description":"近端策略优化算法资料与实践入口","url":"","category":"reinforcement-learning","tags":["PPO","RL"],"type":"Course","language":"English","isFree":true,"official":false,"featured":true,"example":true},
+  {"id":"control-theory-notes","name":"Control Theory Notes","description":"控制理论概念、公式与课程资料索引","url":"","category":"control-theory","tags":["MPC","Control"],"type":"Course","language":"English","isFree":true,"official":false,"featured":false,"example":true},
+  {"id":"vla-survey","name":"VLA Survey","description":"视觉-语言-动作模型研究资料","url":"","category":"embodied-ai","tags":["VLA","VLM"],"type":"Paper","language":"English","isFree":true,"official":false,"featured":false,"example":true},
+  {"id":"robotics-kinematics","name":"Robotics Kinematics","description":"运动学基础与机器人建模资源","url":"","category":"robotics","tags":["Kinematics","Robotics"],"type":"Course","language":"English","isFree":true,"official":false,"featured":false,"example":true}
 ]

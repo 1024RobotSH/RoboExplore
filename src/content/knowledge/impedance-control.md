@@ -8,6 +8,7 @@ pubDate: 2026-11-30
 order: 3
 draft: false
 featured: false
+example: true
 readingTime: "6 分钟"
 ---
 

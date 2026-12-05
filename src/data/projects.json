@@ -1,6 +1,6 @@
 [
-  {"id":"imu-motion-recognition","name":"IMU Motion Recognition","slug":"imu-motion-recognition","summary":"基于 IMU 的动作识别与数据生成","description":"展示可公开的动作识别流程、数据处理和实验验证。","status":"Prototype","tags":["Python","IMU","Robotics"],"featured":true},
-  {"id":"control-lens","name":"ControlLens","slug":"control-lens","summary":"控制理论可视化实验台","description":"用于展示控制系统结构、响应曲线和参数影响。","status":"In Progress","tags":["Control","Visualization"],"featured":true},
-  {"id":"robodemo-studio","name":"RoboDemo Studio","slug":"robodemo-studio","summary":"机器人仿真演示环境","description":"面向可复现机器人算法演示的轻量仿真工作台。","status":"Planned","tags":["Python","MuJoCo"],"featured":true},
-  {"id":"simple-ledger-lite","name":"简账 Lite","slug":"simple-ledger-lite","summary":"轻量个人账务工具","description":"用于练习结构化数据管理和简单可视化。","status":"Archived","tags":["TypeScript","Data"],"featured":false}
+  {"id":"imu-motion-recognition","name":"IMU Motion Recognition","slug":"imu-motion-recognition","summary":"基于 IMU 的动作识别与数据生成","description":"展示可公开的动作识别流程、数据处理和实验验证。","status":"Prototype","tags":["Python","IMU","Robotics"],"featured":true,"example":true},
+  {"id":"control-lens","name":"ControlLens","slug":"control-lens","summary":"控制理论可视化实验台","description":"用于展示控制系统结构、响应曲线和参数影响。","status":"In Progress","tags":["Control","Visualization"],"featured":true,"example":true},
+  {"id":"robodemo-studio","name":"RoboDemo Studio","slug":"robodemo-studio","summary":"机器人仿真演示环境","description":"面向可复现机器人算法演示的轻量仿真工作台。","status":"Planned","tags":["Python","MuJoCo"],"featured":true,"example":true},
+  {"id":"simple-ledger-lite","name":"简账 Lite","slug":"simple-ledger-lite","summary":"轻量个人账务工具","description":"用于练习结构化数据管理和简单可视化。","status":"Archived","tags":["TypeScript","Data"],"featured":false,"example":true}
 ]

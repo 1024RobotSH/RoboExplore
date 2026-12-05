@@ -8,6 +8,7 @@ tags:
   - Robotics
 draft: false
 featured: false
+example: true
 readingTime: "7 分钟"
 ---
 

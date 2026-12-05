@@ -1,6 +1,8 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import projects from '../data/projects.json';
+import profile from '../data/profile.json';
+import taxonomy from '../data/taxonomy.json';
 import { withBase } from '../utils/base';
 import { getCollection } from 'astro:content';
 
@@ -8,6 +10,12 @@ const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.draft);
+const knowledgeCategories = taxonomy
+  .filter((category) => category.scope === 'both')
+  .map((category) => ({
+    ...category,
+    count: knowledgeEntries.filter((entry) => entry.data.category === category.id).length,
+  }));
 ---
 
 <MainLayout title="首页" active="Home" description="RoboExplore 机器人、控制、强化学习和具身智能技术门户">
@@ -60,7 +68,7 @@ const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.dr
       <div class="grid3">
         {projects.filter((project) => project.featured).map((project) => (
           <a class="card" href={withBase(`/projects/${project.slug}/`)}>
-            <div class="card-meta"><span class="tag">{project.status}</span><span class="badge">示例</span></div>
+            <div class="card-meta"><span class="tag">{project.status}</span>{project.example && <span class="badge">示例</span>}</div>
             <h3 class="card-title" style="margin-top:16px">{project.name}</h3>
             <p class="small">{project.summary}</p>
             <div class="card-tags">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
@@ -74,15 +82,14 @@ const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.dr
         <h2>Latest Articles</h2>
         <p class="small">最近发布的公开文章</p>
         {latestPosts.map((post) => (
-          <p class="small"><strong>{post.data.title}</strong><br/>{post.data.pubDate.toLocaleDateString('zh-CN')}</p>
+          <p class="small"><strong>{post.data.title}</strong>{post.data.example && <span class="badge" style="margin-left:8px">示例</span>}<br/>{post.data.pubDate.toLocaleDateString('zh-CN')}</p>
         ))}
       </a>
       <a class="card" href={withBase('/knowledge/')}>
         <h2>Knowledge Hub</h2>
-        <p class="small">结构化知识体系，5 个分类 · {knowledgeEntries.length} 条公开条目</p>
+        <p class="small">结构化知识体系 · {knowledgeEntries.length} 条演示条目</p>
         <div class="card-tags">
-          <span class="tag">Robotics 4</span><span class="tag">Control Theory 3</span>
-          <span class="tag">RL 2</span><span class="tag">Embodied AI 2</span>
+          {knowledgeCategories.map((category) => <span class="tag">{category.enLabel} {category.count}</span>)}
         </div>
       </a>
     </section>
@@ -90,7 +97,7 @@ const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.dr
     <section class="section grid2" aria-label="资源与个人介绍">
       <div class="card">
         <h2>Resource Center</h2>
-        <p class="small">精选资源 24 个 <span class="badge">示例</span></p>
+        <p class="small">精选资源 6 个 <span class="badge">示例数据</span></p>
         <div class="card-tags">
           <button class="tag" type="button" data-external="MuJoCo">MuJoCo</button>
           <button class="tag" type="button" data-external="Isaac Gym">Isaac Gym</button>
@@ -98,9 +105,9 @@ const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.dr
         <div style="margin-top:16px"><a class="button secondary small" href={withBase('/resources/')}>浏览资源导航</a></div>
       </div>
       <a class="card" href={withBase('/about/')}>
-        <h2>About Me</h2>
-        <p class="small">机器人控制 · 强化学习 · 具身智能 <span class="badge">示例</span></p>
-        <div class="card-tags"><span class="tag">Robotics</span><span class="tag">Control</span><span class="tag">RL</span></div>
+        <h2>{profile.name}</h2>
+        <p class="small">{profile.bio}</p>
+        <div class="card-tags">{profile.keywords.map((keyword) => <span class="tag">{keyword}</span>)}</div>
       </a>
     </section>
   </div>

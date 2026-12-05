@@ -24,7 +24,7 @@ const articles = (await getCollection(
         <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/blog/${post.id}/`)}>
           <h3>{post.data.title}</h3>
           <p class="small">{post.data.description}</p>
-          <p class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · 分类 {names[slug]}</p>
+          <p class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · 分类 {names[slug]} {post.data.example && '· 演示文章'}</p>
         </a>
       ))}
     </section>
