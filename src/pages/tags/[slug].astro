@@ -2,16 +2,26 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { withBase } from '../../utils/base';
 import { getCollection } from 'astro:content';
-export function getStaticPaths() {
-  return ['mpc','state-estimation','impedance-control'].map((slug) => ({ params: { slug } }));
+import { slugify } from '../../utils/slug';
+
+export async function getStaticPaths() {
+  const [blogPosts, knowledgeEntries] = await Promise.all([
+    getCollection('blog', ({ data }) => !data.draft),
+    getCollection('knowledge', ({ data }) => !data.draft),
+  ]);
+  const tags = [
+    ...blogPosts.flatMap((post) => post.data.tags),
+    ...knowledgeEntries.flatMap((entry) => entry.data.tags),
+  ];
+  return [...new Set(tags.map((tag) => slugify(tag)))].map((slug) => ({ params: { slug } }));
 }
 const { slug } = Astro.params;
-const normalizedTag = decodeURIComponent(slug).toLowerCase();
+const normalizedTag = slug;
 const blogPosts = await getCollection('blog', ({ data }) => (
-  !data.draft && data.tags.some((tag) => tag.toLowerCase() === normalizedTag)
+  !data.draft && data.tags.some((tag) => slugify(tag) === normalizedTag)
 ));
 const knowledgeEntries = await getCollection('knowledge', ({ data }) => (
-  !data.draft && data.tags.some((tag) => tag.toLowerCase() === normalizedTag)
+  !data.draft && data.tags.some((tag) => slugify(tag) === normalizedTag)
 ));
 ---
 <MainLayout title={`标签 ${slug}`} description={`${slug} 标签聚合`}>

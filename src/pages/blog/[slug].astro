@@ -1,41 +1,65 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import taxonomy from '../../data/taxonomy.json';
 import { withBase } from '../../utils/base';
+import { slugify } from '../../utils/slug';
 import { getCollection, render } from 'astro:content';
+import { resolveRelatedContent } from '../../utils/related-content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const [blogPosts, knowledgeEntries] = await Promise.all([
+    getCollection('blog', ({ data }) => !data.draft),
+    getCollection('knowledge', ({ data }) => !data.draft),
+  ]);
+  return blogPosts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, related: resolveRelatedContent(post.data.related, blogPosts, knowledgeEntries) },
+  }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, related } = Astro.props;
+const { Content, headings } = await render(post);
 const pubDate = post.data.pubDate.toLocaleDateString('zh-CN');
 const updatedDate = post.data.updatedDate?.toLocaleDateString('zh-CN');
-const categoryNames: Record<string, string> = {
-  robotics: 'Robotics',
-  'control-theory': 'Control Theory',
-  'reinforcement-learning': 'Reinforcement Learning',
-  'embodied-ai': 'Embodied AI',
-  simulation: 'Simulation',
-};
-const categorySlug = post.data.category;
+const category = taxonomy.find((item) => item.id === post.data.category);
 ---
-<MainLayout title={post.data.title} active="Blog" description={post.data.description}>
+<MainLayout title={post.data.title} active="Blog" description={post.data.description} pagefindType="博客">
   <div class="container">
     <article class="article-body">
       <div class="card-tags" style="margin-top:0">
-        <a class="tag" href={withBase(`/blog/category/${categorySlug}/`)}>{categoryNames[categorySlug]}</a>
+        {category && <a class="tag" href={withBase(`/blog/category/${category.slug}/`)}>{category.enLabel}</a>}
         {post.data.tags.map((tag) => (
-          <a class="tag" href={withBase(`/tags/${encodeURIComponent(tag.toLowerCase())}/`)}>{tag}</a>
+          <a class="tag" href={withBase(`/tags/${encodeURIComponent(slugify(tag))}/`)}>{tag}</a>
         ))}
       </div>
       <h1 class="page-title" style="margin-top:16px">{post.data.title}</h1>
       <p class="lead" style="margin-top:12px">{post.data.description}</p>
       <p class="caption" style="margin-top:16px">{pubDate} · {post.data.readingTime ?? '阅读时间待补充'}{updatedDate ? ` · 更新于 ${updatedDate}` : ''}</p>
       {post.data.example && <p class="caption"><span class="badge">演示文章，非真实发布内容</span></p>}
+      {headings.some((heading) => heading.depth > 1) && (
+        <nav class="article-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ul>
+            {headings.filter((heading) => heading.depth > 1).map((heading) => (
+              <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <div style="height:1px;background:var(--border);margin:24px 0"></div>
-      <Content />
+      <div class="article-prose"><Content /></div>
+      {related.length > 0 && (
+        <section class="related-content" aria-labelledby="related-title">
+          <h2 id="related-title">相关阅读</h2>
+          {related.map((item) => (
+            <a class="card" href={withBase(item.href)}>
+              <p class="caption">{item.type}</p>
+              <h3 style="margin-top:8px">{item.title}</h3>
+              <p class="small">{item.description}</p>
+            </a>
+          ))}
+        </section>
+      )}
     </article>
   </div>
 </MainLayout>

@@ -1,25 +1,37 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import resources from '../../data/resources.json';
+import { resources, taxonomy } from '../../data/site-data';
+
+const categories = taxonomy.filter((category) => (
+  category.scope !== 'knowledge' && resources.some((resource) => resource.category === category.id)
+));
 ---
 <MainLayout title="资源导航" active="Resources" description="机器人、控制、强化学习和具身智能技术资源">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Resources</h1><p class="lead" style="margin:12px 0 0">机器人、控制、强化学习和仿真领域的外部资源导航。</p></div><span class="caption">6 个示例资源</span></div>
+    <div class="section-head"><div><h1 class="page-title">Resources</h1><p class="lead" style="margin:12px 0 0">机器人、控制、强化学习和仿真领域的外部资源导航。</p></div><span class="caption">{resources.length} 个资源{resources.some((resource) => resource.example) ? ' · 含示例内容' : ''}</span></div>
     <div class="filter" style="margin-top:24px" aria-label="资源分类筛选">
-      <button class="chip active" type="button" data-category="all">全部</button>
-      <button class="chip" type="button" data-category="simulation">Simulation</button>
-      <button class="chip" type="button" data-category="control-theory">Control Theory</button>
-      <button class="chip" type="button" data-category="reinforcement-learning">Reinforcement Learning</button>
-      <button class="chip" type="button" data-category="embodied-ai">Embodied AI</button>
+      <button class="chip active" type="button" data-resource-filter="all" aria-pressed="true">全部</button>
+      {categories.map((category) => (
+        <button class="chip" type="button" data-resource-filter={category.id} aria-pressed="false">{category.enLabel}</button>
+      ))}
     </div>
     <section class="section">
       <div class="grid3" id="resource-grid">
         {resources.map((resource) => (
-          <button class="card" type="button" style="text-align:left" data-resource-category={resource.category} data-external={resource.name}>
-            <div class="card-meta"><span class="tag">{resource.type}</span><span class="tag">{resource.category}</span>{resource.example && <span class="badge">示例</span>}</div>
+          <article class="card" data-resource-category={resource.category}>
+            <div class="card-meta"><span class="tag">{resource.type}</span>{resource.example && <span class="badge">示例</span>}</div>
             <h3 class="card-title" style="margin-top:16px">{resource.name}</h3>
             <p class="small">{resource.description}</p>
-          </button>
+            <div class="card-tags">
+              <span class="tag">{taxonomy.find((category) => category.id === resource.category)?.enLabel}</span>
+              {resource.language && <span class="tag">{resource.language}</span>}
+              {resource.isFree !== undefined && <span class="tag">{resource.isFree ? '免费' : '付费'}</span>}
+              {resource.official !== undefined && <span class="tag">{resource.official ? '官方' : '非官方'}</span>}
+            </div>
+            {resource.url && !resource.example
+              ? <a class="button secondary small" style="margin-top:16px" href={resource.url} target="_blank" rel="noopener noreferrer">访问资源 ↗</a>
+              : <p class="caption" style="margin-top:16px">链接待核实，不提供访问入口</p>}
+          </article>
         ))}
       </div>
       <div class="empty" id="resource-empty" hidden>
@@ -28,15 +40,19 @@ import resources from '../../data/resources.json';
     </section>
   </div>
   <script>
-    const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category]'));
-    const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resource-category]'));
+    const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resource-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-resource-category]'));
     const empty = document.querySelector<HTMLElement>('#resource-empty');
     const grid = document.querySelector<HTMLElement>('#resource-grid');
     const clear = document.querySelector<HTMLButtonElement>('#clear-resource-filter');
 
     const applyFilter = (category: string) => {
       let visibleCount = 0;
-      filters.forEach((filter) => filter.classList.toggle('active', filter.dataset.category === category));
+      filters.forEach((filter) => {
+        const selected = filter.dataset.resourceFilter === category;
+        filter.classList.toggle('active', selected);
+        filter.setAttribute('aria-pressed', String(selected));
+      });
       cards.forEach((card) => {
         const visible = category === 'all' || card.dataset.resourceCategory === category;
         card.hidden = !visible;
@@ -45,7 +61,7 @@ import resources from '../../data/resources.json';
       if (grid) grid.hidden = visibleCount === 0;
       if (empty) empty.hidden = visibleCount !== 0;
     };
-    filters.forEach((filter) => filter.addEventListener('click', () => applyFilter(filter.dataset.category || 'all')));
+    filters.forEach((filter) => filter.addEventListener('click', () => applyFilter(filter.dataset.resourceFilter || 'all')));
     clear?.addEventListener('click', () => applyFilter('all'));
   </script>
 </MainLayout>

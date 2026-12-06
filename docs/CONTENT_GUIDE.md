@@ -97,7 +97,7 @@ src/styles/global.css
 
 ## 4. 新增博客文章
 
-博客文章使用 Markdown Content Collection。
+博客文章使用 Markdown Content Collection，可使用 `.md` 或 `.mdx` 文件。
 
 新建文件：
 
@@ -134,6 +134,9 @@ draft: false
 featured: true
 example: false
 readingTime: "8 分钟"
+related:
+  - knowledge:model-predictive-control
+  - blog:impedance-control
 ---
 
 这里是文章正文。
@@ -164,6 +167,9 @@ for k in range(N):
 | `featured` | boolean | 否 | 是否精选 |
 | `example` | boolean | 否 | 是否为演示占位内容；正式内容省略或设为 `false` |
 | `readingTime` | string | 否 | 阅读时间 |
+| `related` | string array | 否 | 关联条目，格式为 `blog:slug` 或 `knowledge:slug` |
+
+正文支持 Markdown、语法高亮代码块、行内 `$公式$` 和独立公式块 `$$公式$$`。MDX 文件可通过 `.mdx` 扩展名撰写；只有确实需要在正文中使用 Astro/JSX 组件时才使用 MDX。
 
 ### 草稿与精选
 
@@ -220,6 +226,8 @@ draft: false
 featured: false
 example: false
 readingTime: "7 分钟"
+related:
+  - blog:mpc-introduction
 ---
 
 知识正文从这里开始。
@@ -250,6 +258,9 @@ readingTime: "7 分钟"
 | `featured` | boolean | 否 | 是否精选 |
 | `example` | boolean | 否 | 是否为演示占位内容；正式内容省略或设为 `false` |
 | `readingTime` | string | 否 | 阅读时间 |
+| `related` | string array | 否 | 关联条目，格式为 `blog:slug` 或 `knowledge:slug` |
+
+页面目录会根据正文中的 Markdown 标题自动生成。关联内容必须指向已发布的博客或知识条目；无效引用会导致构建报错，避免网站静默漏掉链接。
 
 ## 6. 分类管理
 
@@ -321,12 +332,16 @@ src/data/projects.json
   "description": "项目详细说明",
   "status": "In Progress",
   "tags": ["Python", "Robotics"],
+  "githubUrl": "https://github.com/你的账号/项目仓库",
+  "demoUrl": "https://你的项目演示地址",
   "featured": true,
   "example": false
 }
 ```
 
 项目 JSON 中 `example: true` 表示这是界面占位项目，而非真实项目。当前项目候选经确认均不是真实项目；完成核实前请保留示例标记，不要作为实际履历或成果宣传。
+
+`githubUrl` 和 `demoUrl` 都是可选字段。地址尚未确认时应省略，不要填写空字符串或虚构地址；项目详情页只会为已填写的有效 URL 显示外链按钮。项目数据会在构建时校验，项目 `slug` 必须唯一。
 
 对应公开地址：
 
@@ -346,7 +361,7 @@ src/data/projects.json
 
 不得为了填充页面而把规划项目标记为已完成。
 
-缺少 GitHub 地址时，不要填写空字符串按钮。如果后续有真实地址，可在项目详情页面中配置真实链接。
+缺少 GitHub 地址时，不会生成空按钮。补充真实地址后，在项目数据中设置 `githubUrl`；有独立演示页面时再设置 `demoUrl`。
 
 涉及主业、康复机器人、客户或单位内部内容时，只发布公开审查通过的通用信息，禁止公开内部结构、算法参数、代码、客户资料或未公开成果。
 
@@ -395,15 +410,15 @@ src/data/resources.json
 - 链接所属资源真实存在。
 - 官方状态和免费状态准确。
 
-若没有核实地址，使用空字符串：
+若没有核实地址，保留空字符串：
 
 ```json
 "url": ""
 ```
 
-当前资源页面会对外部资源显示“站外链接 · 示例”弹窗，不会打开虚构网址。
+资源页面会从有资源的 taxonomy 分类动态生成筛选器。没有有效 URL 的条目只显示说明，不生成空按钮；`example: true` 的资源也不会生成可点击外链。
 
-不要使用虚构链接代替待确认地址。
+不要使用虚构链接代替待确认地址。`src/data/site-data.ts` 会在构建时校验 JSON 字段、分类、URL 格式以及 ID/slug 唯一性；不符合规则时构建会报错。
 
 ## 9. 修改个人资料
 
@@ -445,6 +460,7 @@ src/data/profile.json
 
 外部链接数据应集中维护在唯一资料或资源数据源中，禁止在页面中重复硬编码相同链接。
 主页 URL 未确认时使用 `null`；页面只展示平台名称，不显示可点击的假链接。填写真实 URL 并确认公开后，该平台才会生成外链。
+个人资料、项目和资源数据都会在构建时校验；社交链接应为有效的 HTTP/HTTPS 地址或 `null`。
 
 ## 10. 添加图片
 
@@ -582,6 +598,10 @@ npm run check
 ```powershell
 npm run build
 ```
+
+生产构建会自动生成 Pagefind 搜索索引，无需手动维护索引文件。搜索索引包含已发布的博客和知识详情页；开发服务器中索引可能不可用，请用生产构建预览验证搜索。
+
+博客 RSS 订阅地址为 `https://1024robotsh.github.io/RoboExplore/rss.xml`。Feed 会按发布时间倒序列出已发布博客，并自动排除 `draft: true` 的内容；不需要手动编辑 RSS 文件。
 
 预览生产构建：
 

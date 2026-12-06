@@ -12,6 +12,9 @@ draft: false
 featured: true
 example: true
 readingTime: "8 分钟"
+related:
+  - blog:mpc-introduction
+  - knowledge:state-estimation
 ---
 
 模型预测控制通过在线求解有限时域最优控制问题，利用系统模型预测未来状态，并在每个采样时刻滚动执行第一步控制量。
@@ -19,6 +22,10 @@ readingTime: "8 分钟"
 ## 1. 预测模型
 
 使用离散状态方程描述系统演化，预测时域 $N$ 决定优化问题的规模。
+
+$$
+x_{k+1} = A x_k + B u_k
+$$
 
 ```python
 # 离散状态空间模型
@@ -33,3 +40,5 @@ y[k] = C @ x[k] + D @ u[k]
 ## 3. 约束处理
 
 可直接处理输入幅值、变化率与状态约束，这是 MPC 相对 PID 的关键优势。
+
+在机器人运动规划中，模型预测控制还可将轨迹规划与执行约束放入同一滚动优化问题，并根据新的状态估计持续修正后续控制量。

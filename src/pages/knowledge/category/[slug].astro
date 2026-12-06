@@ -2,10 +2,11 @@
 import MainLayout from '../../../layouts/MainLayout.astro';
 import taxonomy from '../../../data/taxonomy.json';
 import { withBase } from '../../../utils/base';
+import { slugify } from '../../../utils/slug';
 import { getCollection } from 'astro:content';
 
 export function getStaticPaths() {
-  return taxonomy.filter((item) => item.scope === 'both').map((item) => ({
+  return taxonomy.filter((item) => item.scope !== 'resources').map((item) => ({
     params: { slug: item.slug },
     props: { category: item },
   }));
@@ -16,17 +17,18 @@ const entries = (await getCollection(
   'knowledge',
   ({ data }) => !data.draft && data.category === category.id,
 )).sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const tags = [...new Set(entries.flatMap((entry) => entry.data.tags))];
 ---
 <MainLayout title={category.enLabel} active="Knowledge" description={category.description}>
   <div class="container">
     <p class="small"><a href={withBase('/knowledge/')}>Knowledge</a> / {category.enLabel}</p>
     <h1 class="page-title" style="margin-top:16px">{category.enLabel}</h1>
-    <p class="lead" style="margin-top:12px">{category.description} · 共 {entries.length} 条 <span class="badge">示例数据</span></p>
+    <p class="lead" style="margin-top:12px">{category.description} · 共 {entries.length} 条 {entries.some((entry) => entry.data.example) && <span class="badge">含示例数据</span>}</p>
     <div class="filter" style="margin-top:24px">
       <a class="chip active" href={withBase(`/knowledge/category/${category.slug}/`)}>全部 {entries.length}</a>
-      <a class="chip" href={withBase(`/knowledge/category/${category.slug}/?tag=mpc`)}>MPC</a>
-      <a class="chip" href={withBase(`/knowledge/category/${category.slug}/?tag=state-estimation`)}>状态估计</a>
-      <a class="chip" href={withBase(`/knowledge/category/${category.slug}/?tag=impedance-control`)}>阻抗控制</a>
+      {tags.map((tag) => (
+        <a class="chip" href={withBase(`/tags/${encodeURIComponent(slugify(tag))}/`)}>{tag}</a>
+      ))}
     </div>
     <section class="section">
       {entries.map((entry) => (
@@ -37,6 +39,7 @@ const entries = (await getCollection(
           <div class="card-tags">{entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
         </a>
       ))}
+      {entries.length === 0 && <div class="empty"><p class="small">该分类暂时没有公开知识条目。</p></div>}
     </section>
   </div>
 </MainLayout>

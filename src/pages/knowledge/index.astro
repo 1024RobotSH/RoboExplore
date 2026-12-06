@@ -3,14 +3,14 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import taxonomy from '../../data/taxonomy.json';
 import { withBase } from '../../utils/base';
 import { getCollection } from 'astro:content';
-const categories = taxonomy.filter((item) => item.scope === 'both');
+const categories = taxonomy.filter((item) => item.scope !== 'resources');
 const entries = (await getCollection('knowledge', ({ data }) => !data.draft))
   .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 const featured = entries.filter((entry) => entry.data.featured);
 ---
 <MainLayout title="知识库" active="Knowledge" description="机器人与智能技术结构化知识库">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Knowledge</h1><p class="lead" style="margin:12px 0 0">结构化概念、原理、公式与算法索引。</p></div><span class="caption">5 分类 · {entries.length} 条公开条目</span></div>
+    <div class="section-head"><div><h1 class="page-title">Knowledge</h1><p class="lead" style="margin:12px 0 0">结构化概念、原理、公式与算法索引。</p></div><span class="caption">{categories.length} 分类 · {entries.length} 条公开条目</span></div>
     <section class="section">
       <h2>分类浏览</h2>
       <div class="grid3" style="margin-top:24px">
@@ -35,6 +35,7 @@ const featured = entries.filter((entry) => entry.data.featured);
           <p class="small">{entry.data.description}</p>
         </a>
       ))}
+      {featured.length === 0 && <p class="small">暂无精选条目。</p>}
     </section>
   </div>
 </MainLayout>

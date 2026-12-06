@@ -19,10 +19,19 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 - 知识分类、博客分类、标签聚合和项目详情动态路由。
 - 响应式桌面、平板和移动端布局。
 - 移动端导航、资源筛选和站外链接示例弹窗。
+- Pagefind 全文搜索，支持博客与知识详情的中文检索及 Ctrl/⌘+K 快捷键。
+- 自动生成博客 RSS、Sitemap 和 Pagefind 搜索索引。
 - 通过静态 JSON 和页面路由维护示例内容。
 - 通过 GitHub Actions 自动构建并部署到 GitHub Pages。
 
 > 博客、知识、项目和资源目前仍包含演示数据。除已确认的 GitHub 仓库链接外，其他外链尚未提供或核实；正式发布内容前请确认真实资料与版权。
+
+## Phase 4 验收记录
+
+- 中文搜索回归词集 10/10 首位结果相关；搜索索引仅收录已发布的博客和知识详情页。
+- RSS 与 Sitemap 已在生产构建中生成并验证，草稿不会进入 RSS。
+- 搜索弹窗、键盘操作、404 和 390px 移动视口已验证；移动端无横向溢出。
+- Lighthouse 移动端 Performance 尚未实测：当前环境未提供 Lighthouse CLI，85+ 目标仍待测。
 
 ## 已确认的公开资料
 
@@ -71,7 +80,7 @@ npm run preview
 
 - `npm run dev`：启动本地开发服务器。
 - `npm run check`：检查 Astro 和 TypeScript 问题。
-- `npm run build`：生成生产静态文件到 `dist/`。
+- `npm run build`：生成生产静态文件、RSS、Sitemap 和 Pagefind 搜索索引到 `dist/`。
 - `npm run preview`：在本地预览生产构建。
 
 ## 目录结构
@@ -142,6 +151,8 @@ https://1024RobotSH.github.io/RoboExplore/
 - [ ] 已确认图片、文章和论文的使用权限。
 - [ ] 已确认网站标题、简介和个人资料准确。
 - [ ] 已确认桌面端和移动端页面无横向溢出。
+- [ ] 已按 PRD 验证中文搜索回归词集。
+- [ ] 已实测 Lighthouse 移动端 Performance，或记录尚未测量的原因。
 
 ## 添加博客或知识正文
 

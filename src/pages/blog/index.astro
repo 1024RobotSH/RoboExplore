@@ -1,37 +1,43 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import taxonomy from '../../data/taxonomy.json';
 import { withBase } from '../../utils/base';
+import { slugify } from '../../utils/slug';
 import { getCollection } from 'astro:content';
 
 const articles = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const categoryNames: Record<string, string> = {
-  robotics: 'Robotics',
-  'control-theory': 'Control Theory',
-  'reinforcement-learning': 'Reinforcement Learning',
-  'embodied-ai': 'Embodied AI',
-  simulation: 'Simulation',
-};
+const categories = taxonomy.filter((item) => item.scope === 'both');
+const articlesWithCategories = articles.map((post) => ({
+  post,
+  category: categories.find((item) => item.id === post.data.category),
+}));
 ---
 <MainLayout title="博客" active="Blog" description="机器人控制、强化学习和具身智能技术文章">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">{articles.length} 篇文章 · 示例数据</span></div>
+    <div class="section-head"><div><h1 class="page-title">Blog</h1><p class="lead" style="margin:12px 0 0">完整文章、经验分享与项目记录。</p></div><span class="caption">{articles.length} 篇文章{articles.some((post) => post.data.example) ? ' · 含示例内容' : ''}</span></div>
     <div class="filter" style="margin-top:24px">
       <a class="chip active" href={withBase('/blog/')}>全部</a>
-      <a class="chip" href={withBase('/blog/category/control-theory/')}>Control Theory</a>
-      <a class="chip" href={withBase('/blog/category/robotics/')}>Robotics</a>
-      <a class="chip" href={withBase('/blog/category/simulation/')}>Simulation</a>
+      {categories.map((category) => (
+        <a class="chip" href={withBase(`/blog/category/${category.slug}/`)}>{category.enLabel}</a>
+      ))}
     </div>
     <section class="section">
-      {articles.map((post) => (
-        <a class="card" style="display:block;margin-bottom:16px" href={withBase(`/blog/${post.id}/`)}>
-          <div class="card-meta"><h3>{post.data.title}</h3><span class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · {post.data.readingTime ?? '阅读时间待补充'}</span></div>
+      {articlesWithCategories.map(({ post, category }) => (
+        <article class="card" style="display:block;margin-bottom:16px">
+          <div class="card-meta"><h3><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h3><span class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · {post.data.readingTime ?? '阅读时间待补充'}</span></div>
           {post.data.example && <span class="badge" style="margin-top:12px">演示文章，非真实发布内容</span>}
           <p class="small" style="margin-top:12px">{post.data.description}</p>
-          <p class="small" style="margin-top:12px">分类：{categoryNames[post.data.category]}</p>
-          <div class="card-tags"><span class="tag">{categoryNames[post.data.category]}</span>{post.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
-        </a>
+          {category && <p class="small" style="margin-top:12px">分类：{category.enLabel}</p>}
+          <div class="card-tags">
+            {category && <a class="tag" href={withBase(`/blog/category/${category.slug}/`)}>{category.enLabel}</a>}
+            {post.data.tags.map((tag) => (
+              <a class="tag" href={withBase(`/tags/${encodeURIComponent(slugify(tag))}/`)}>{tag}</a>
+            ))}
+          </div>
+        </article>
       ))}
+      {articles.length === 0 && <div class="empty"><p class="small">暂时没有公开文章。</p></div>}
     </section>
   </div>
 </MainLayout>

@@ -1,7 +1,16 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import projects from '../../data/projects.json';
+import { projects } from '../../data/site-data';
 import { withBase } from '../../utils/base';
+
+const statusNames: Record<(typeof projects)[number]['status'], string> = {
+  Planned: '规划中',
+  'In Progress': '进行中',
+  Prototype: '原型阶段',
+  Completed: '已完成',
+  Archived: '已归档',
+};
+
 export function getStaticPaths() {
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
@@ -10,16 +19,16 @@ const { project } = Astro.props;
 <MainLayout title={project.name} active="Projects" description={project.summary}>
   <div class="container">
     <div class="article-body">
-      <div class="card-meta"><div class="card-tags" style="margin-top:0"><span class="tag">{project.status}</span>{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>{project.example && <span class="badge">示例项目</span>}</div>
+      <div class="card-meta"><div class="card-tags" style="margin-top:0"><span class="tag">{statusNames[project.status]} · {project.status}</span>{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>{project.example && <span class="badge">示例项目</span>}</div>
       <h1 class="page-title" style="margin-top:16px">{project.name}</h1>
       <p class="lead" style="margin-top:12px">{project.summary}</p>
       <div style="height:1px;background:var(--border);margin:24px 0"></div>
-      <h2>项目背景</h2><p>{project.description}</p>
-      <h2>项目目标</h2><p>建立可公开验证的技术流程，并清晰展示系统结构与工程限制。</p>
-      <h2>当前进度</h2><p>项目状态：{project.status}。该项目是界面占位示例，不是真实项目或实际成果。</p>
-      <h2>已知限制</h2><p>设计稿中的项目数据仅用于界面演示，正式发布前需核实可公开范围。</p>
+      <h2>项目介绍</h2>
+      <p class="text">{project.description}</p>
+      {project.example && <p class="small"><span class="badge">此条为界面示例，不代表真实项目或成果</span></p>}
       <div class="actions">
-        <button class="button primary" type="button" data-external={`${project.name} GitHub`}>GitHub · 待提供</button>
+        {project.githubUrl && <a class="button primary" href={project.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+        {project.demoUrl && <a class="button secondary" href={project.demoUrl} target="_blank" rel="noopener noreferrer">在线演示 ↗</a>}
         <a class="button secondary" href={withBase('/projects/')}>返回项目列表</a>
       </div>
     </div>

@@ -1,11 +1,11 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import projects from '../../data/projects.json';
+import { projects } from '../../data/site-data';
 import { withBase } from '../../utils/base';
 ---
 <MainLayout title="项目作品集" active="Projects" description="RoboExplore 个人开发与机器人技术项目">
   <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Projects</h1><p class="lead" style="margin:12px 0 0">个人开发、学习和实践项目展示。</p></div><span class="caption">{projects.length} 个示例项目</span></div>
+    <div class="section-head"><div><h1 class="page-title">Projects</h1><p class="lead" style="margin:12px 0 0">个人开发、学习和实践项目展示。</p></div><span class="caption">{projects.length} 个项目{projects.some((project) => project.example) ? ' · 含示例内容' : ''}</span></div>
     <section class="section grid3">
       {projects.map((project) => (
         <a class="card" href={withBase(`/projects/${project.slug}/`)}>
@@ -15,6 +15,7 @@ import { withBase } from '../../utils/base';
           <div class="card-tags">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
         </a>
       ))}
+      {projects.length === 0 && <div class="empty"><p class="small">暂时没有公开项目。</p></div>}
     </section>
   </div>
 </MainLayout>

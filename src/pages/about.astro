@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import profile from '../data/profile.json';
+import { profile } from '../data/site-data';
 import { withBase } from '../utils/base';
 ---
 <MainLayout title="个人介绍" active="About" description={profile.bio}>

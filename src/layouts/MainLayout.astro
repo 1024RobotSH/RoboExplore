@@ -6,13 +6,16 @@ interface Props {
   title: string;
   description?: string;
   active?: string;
+  pagefindType?: '博客' | '知识';
 }
 
 const {
   title,
   description = 'RoboExplore - Explore Robotics, Control and Intelligence',
   active = '',
+  pagefindType,
 } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
 ---
 
 <!doctype html>
@@ -21,13 +24,22 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="canonical" href={Astro.url.href} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title="RoboExplore 博客 RSS" href={withBase('/rss.xml')} />
+    {import.meta.env.PROD && <link rel="stylesheet" href={withBase('/pagefind/pagefind-component-ui.css')} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={pagefindType ? 'article' : 'website'} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="RoboExplore" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
     <title>{title} · RoboExplore</title>
+    {import.meta.env.PROD && <script is:inline type="module" src={withBase('/pagefind/pagefind-component-ui.js')}></script>}
   </head>
   <body>
+    <a class="skip-link" href="#main-content">跳转到主要内容</a>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href={withBase('/')} aria-label="RoboExplore 首页">
@@ -46,11 +58,42 @@ const {
             <a class:list={{ active: active === label }} href={withBase(href)}>{label}</a>
           ))}
         </nav>
-        <button class="menu-button" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
-          <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
+        <div class="header-actions">
+          <button class="search-trigger" type="button" aria-label="搜索文章和知识" aria-keyshortcuts="Control+K Meta+K" data-search-trigger>
+            <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <span>搜索</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="menu-button" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
+            <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
       </div>
     </header>
+
+    <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-pagefind-ignore="all">
+      <div class="search-dialog-head">
+        <h2 id="search-title">搜索 RoboExplore</h2>
+        <button class="search-close" type="button" aria-label="关闭搜索">
+          <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <pagefind-config bundle-path={withBase('/pagefind/')} base-url={withBase('/')} lang="zh-CN"></pagefind-config>
+      <pagefind-input placeholder="输入关键词搜索博客和知识库"></pagefind-input>
+      <p class="search-unavailable" id="search-unavailable" tabindex="-1" hidden>搜索索引尚未生成。请先运行 npm run build，或访问部署后的网站使用搜索。</p>
+      <pagefind-summary class="search-summary" default-message="搜索博客与知识库内容"></pagefind-summary>
+      <pagefind-results class="search-results">
+        <script is:inline is:raw type="text/pagefind-template">
+          <li class="search-result">
+            <span class="search-result-type">{{ meta.type | default("内容") }}</span>
+            <h3><a href="{{ meta.url | default(url) | safeUrl }}">{{ meta.title | default("未命名") }}</a></h3>
+            {{#if excerpt}}
+            <p>{{+ excerpt +}}</p>
+            {{/if}}
+          </li>
+        </script>
+      </pagefind-results>
+    </dialog>
 
     <div class="mobile-menu" id="mobile-menu" hidden>
       <button class="mobile-menu-backdrop" type="button" aria-label="关闭导航菜单"></button>
@@ -74,7 +117,13 @@ const {
       </nav>
     </div>
 
-    <main class="body">
+    <main
+      class="body"
+      id="main-content"
+      tabindex="-1"
+      data-pagefind-body={pagefindType ? '' : undefined}
+      data-pagefind-meta={pagefindType ? `type:${pagefindType}` : undefined}
+    >
       <slot />
     </main>
 
@@ -82,6 +131,8 @@ const {
       <div class="footer-inner">
         <span>RoboExplore · Explore Robotics, Control & Intelligence</span>
         <a href={withBase('/about/')}>About</a>
+        <a href={withBase('/rss.xml')}>RSS</a>
+        <a href="https://github.com/1024RobotSH/RoboExplore" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span>© 2026 · 示例内容</span>
       </div>
     </footer>
@@ -104,29 +155,26 @@ const {
     </dialog>
 
     <script>
-      const deploymentBase = '/RoboExplore/';
-      document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((anchor) => {
-        const href = anchor.getAttribute('href');
-        if (href && !href.startsWith('//') && !href.startsWith(deploymentBase)) {
-          anchor.setAttribute('href', `${deploymentBase}${href.replace(/^\/+/, '')}`);
-        }
-      });
-
       const menu = document.querySelector('#mobile-menu') as HTMLElement | null;
       const menuButton = document.querySelector('.menu-button') as HTMLButtonElement | null;
       const openMenu = () => {
         if (!menu || !menuButton) return;
         menu.hidden = false;
         menuButton.setAttribute('aria-expanded', 'true');
+        menu.querySelector<HTMLAnchorElement>('nav a')?.focus();
       };
       const closeMenu = () => {
         if (!menu || !menuButton) return;
         menu.hidden = true;
         menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.focus();
       };
       menuButton?.addEventListener('click', openMenu);
       document.querySelectorAll('.mobile-close, .mobile-menu-backdrop').forEach((button) => {
         button.addEventListener('click', closeMenu);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu && !menu.hidden) closeMenu();
       });
 
       const dialog = document.querySelector('#external-dialog') as HTMLDialogElement | null;
@@ -141,6 +189,44 @@ const {
       });
       dialog?.querySelectorAll('.dialog-close, .dialog-close-button').forEach((button) => {
         button.addEventListener('click', () => dialog.close());
+      });
+
+      const searchDialog = document.querySelector<HTMLDialogElement>('#search-dialog');
+      const searchTriggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-search-trigger]'));
+      const searchClose = searchDialog?.querySelector<HTMLButtonElement>('.search-close');
+      const searchUnavailable = searchDialog?.querySelector<HTMLElement>('#search-unavailable');
+      let lastSearchTrigger: HTMLButtonElement | null = null;
+      const openSearch = (trigger: HTMLButtonElement) => {
+        if (!searchDialog) return;
+        lastSearchTrigger = trigger;
+        if (!searchDialog.open) searchDialog.showModal();
+        const available = Boolean(customElements.get('pagefind-input') && customElements.get('pagefind-results'));
+        if (searchUnavailable) searchUnavailable.hidden = available;
+        if (available) {
+          requestAnimationFrame(() => searchDialog.querySelector<HTMLInputElement>('pagefind-input input')?.focus());
+        } else {
+          searchUnavailable?.focus();
+        }
+      };
+      searchTriggers.forEach((trigger) => trigger.addEventListener('click', () => openSearch(trigger)));
+      searchClose?.addEventListener('click', () => searchDialog?.close());
+      searchDialog?.addEventListener('click', (event) => {
+        if (event.target === searchDialog) searchDialog.close();
+      });
+      searchDialog?.addEventListener('close', () => lastSearchTrigger?.focus());
+      document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+          const target = event.target;
+          if (
+            searchDialog?.open ||
+            (target instanceof HTMLElement && (
+              target.isContentEditable ||
+              target.matches('input, textarea, select, [contenteditable="true"]')
+            ))
+          ) return;
+          event.preventDefault();
+          searchTriggers[0]?.click();
+        }
       });
     </script>
   </body>
