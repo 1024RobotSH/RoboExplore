@@ -21,10 +21,43 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 - 移动端导航、资源筛选和站外链接示例弹窗。
 - Pagefind 全文搜索，支持博客与知识详情的中文检索及 Ctrl/⌘+K 快捷键。
 - 自动生成博客 RSS、Sitemap 和 Pagefind 搜索索引。
-- 通过静态 JSON 和页面路由维护示例内容。
+- 通过静态 JSON 和页面路由维护内容。
 - 通过 GitHub Actions 自动构建并部署到 GitHub Pages。
 
-> 博客、知识、项目和资源目前仍包含演示数据。除已确认的 GitHub 仓库链接外，其他外链尚未提供或核实；正式发布内容前请确认真实资料与版权。
+> 博客、知识、项目和资源仍包含演示数据，页面会以「示例」徽标标注。两篇知乎资料汇总文章为已发布内容，所引用的站外链接指向知乎；其余资源外链仍待核实，正式发布前请确认真实资料与版权。
+
+## 当前内容
+
+| 类型 | 数量 | 说明 |
+| --- | --- | --- |
+| 博客 | 6 篇 | 4 篇演示文章 + 2 篇知乎资料汇总（机器人、控制理论） |
+| 知识库 | 3 条 | 控制理论方向的演示条目（MPC、阻抗控制、状态估计） |
+| 项目 | 4 个 | 均为演示项目，已标注状态与示例徽标 |
+| 资源 | 6 个 | 均为演示数据，站外链接待核实 |
+
+已发布的非演示文章：
+
+- [知乎机器人学习资料汇总](./src/content/blog/机器人资料总结.md)
+- [知乎控制理论学习资料汇总](./src/content/blog/控制理论学习资料汇总.md)
+
+## 页面路由
+
+| 路由 | 说明 |
+| --- | --- |
+| `/` | 首页：技术方向、精选项目、最新文章与内容入口 |
+| `/knowledge/` | 知识库首页与分类浏览 |
+| `/knowledge/[slug]/` | 知识详情，含侧边目录、页内 TOC 和相关内容 |
+| `/knowledge/category/[slug]/` | 知识分类聚合 |
+| `/blog/` | 博客列表与分类过滤 |
+| `/blog/[slug]/` | 博客详情，含桌面/移动双 TOC 和相关阅读 |
+| `/blog/category/[slug]/` | 博客分类聚合 |
+| `/tags/[slug]/` | 博客与知识库跨集合标签聚合 |
+| `/resources/` | 资源导航，前端分类筛选 |
+| `/projects/` | 项目作品集 |
+| `/projects/[slug]/` | 项目详情 |
+| `/about/` | 个人介绍与外部平台链接 |
+| `/rss.xml` | 博客 RSS（仅非草稿文章） |
+| `/sitemap.xml` | 站点 Sitemap |
 
 ## Phase 4 验收记录
 
@@ -41,14 +74,14 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 - **GitHub：** [1024RobotSH/RoboExplore](https://github.com/1024RobotSH/RoboExplore)
 - **知乎：** 萧然（主页 URL 尚未提供，目前不生成外链）
 - **微信公众号：** 1024Robot（主页 URL 尚未提供，目前不生成外链）
-- **项目与内容：** 当前候选项目均为演示样例；尚无确认可迁移的真实文章、知识条目和资源。
-- **图片：** 暂无已授权图片，获得授权前不加入图片内容。
+- **项目与内容：** 当前候选项目均为演示样例；博客已发布 2 篇知乎资料汇总文章，知识条目和资源仍为演示数据。
+- **图片：** 控制理论资料汇总文章使用 `src/content/blog/Images/` 下的本地配图，发布前请确认使用授权。
 
 产品范围和前置输入确认记录请参阅 [PRD Phase 0](./docs/specs/RoboExplore-PRD-v1.0.md#phase-0前置输入与决策确认)。
 
 ## 环境要求
 
-- Node.js 24 或兼容版本
+- Node.js 22.23.4 或更高版本（GitHub Actions 工作流使用 Node.js 24）
 - npm
 - Git
 
@@ -64,7 +97,7 @@ npm run dev
 本地站点默认运行在：
 
 ```text
-http://localhost:4321/
+http://localhost:4321/RoboExplore/
 ```
 
 项目地址和部署地址以 [astro.config.mjs](./astro.config.mjs) 中的配置为准。
@@ -88,13 +121,17 @@ npm run preview
 ```text
 .
 ├── .github/workflows/deploy.yml  # GitHub Actions Pages 部署工作流
+├── docs/                         # PRD、设计文档和内容维护指南
 ├── public/                       # robots.txt、图标等公开静态资源
 ├── src/
+│   ├── content/
+│   │   ├── blog/                 # 博客 Markdown，图片放在 blog/Images/
+│   │   └── knowledge/            # 知识库 Markdown
 │   ├── data/                     # 分类、项目、资源和个人资料 JSON
-│   ├── content/                  # 博客和知识库 Markdown 正文
 │   ├── layouts/                  # 页面公共布局
 │   ├── pages/                    # 首页和各路由页面
-│   └── styles/global.css         # 全局 Design Tokens 和页面样式
+│   ├── styles/global.css         # 全局 Design Tokens 和页面样式
+│   └── utils/                    # base 路径、slug 和相关内容解析工具
 ├── astro.config.mjs
 └── package.json
 ```

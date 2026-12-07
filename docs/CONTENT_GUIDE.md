@@ -119,7 +119,7 @@ src/content/blog/mpc-introduction.md
 
 完整文章示例：
 
-```markdown
+````markdown
 ---
 title: "模型预测控制 MPC 入门"
 description: "理解 MPC 的基本原理与应用场景"
@@ -149,7 +149,7 @@ related:
 for k in range(N):
     cost += state_cost(x[k]) + input_cost(u[k])
 ```
-```
+````
 
 上例中的外层代码块仅用于文档展示；实际 Markdown 文件中，应使用标准三反引号包住正文代码块。
 

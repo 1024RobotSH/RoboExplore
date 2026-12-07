@@ -22,9 +22,9 @@ const articlesWithCategories = articles.map((post) => ({
         <a class="chip" href={withBase(`/blog/category/${category.slug}/`)}>{category.enLabel}</a>
       ))}
     </div>
-    <section class="section">
+    <section class="section blog-list">
       {articlesWithCategories.map(({ post, category }) => (
-        <article class="card" style="display:block;margin-bottom:16px">
+        <article class="card">
           <div class="card-meta"><h3><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h3><span class="caption">{post.data.pubDate.toLocaleDateString('zh-CN')} · {post.data.readingTime ?? '阅读时间待补充'}</span></div>
           {post.data.example && <span class="badge" style="margin-top:12px">演示文章，非真实发布内容</span>}
           <p class="small" style="margin-top:12px">{post.data.description}</p>

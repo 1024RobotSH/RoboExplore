@@ -76,7 +76,7 @@ const knowledgeCategories = taxonomy
       </div>
     </section>
 
-    <section class="section grid2" aria-label="内容入口">
+    <section class="section grid4 home-overview" aria-label="首页内容入口">
       <a class="card" href={withBase('/blog/')}>
         <h2>Latest Articles</h2>
         <p class="small">最近发布的公开文章</p>
@@ -91,9 +91,6 @@ const knowledgeCategories = taxonomy
           {knowledgeCategories.map((category) => <span class="tag">{category.enLabel} {category.count}</span>)}
         </div>
       </a>
-    </section>
-
-    <section class="section grid2" aria-label="资源与个人介绍">
       <div class="card">
         <h2>Resource Center</h2>
         <p class="small">精选资源 6 个 <span class="badge">示例数据</span></p>
