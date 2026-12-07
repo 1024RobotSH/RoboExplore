@@ -1,6 +1,6 @@
 # RoboExplore 内容维护指南
 
-本文档说明如何在本地修改 RoboExplore 的网页文案、新增文章和知识条目、维护项目与资源、添加图片以及更新外部链接。
+本文档说明如何在本地修改 RoboExplore 的网页文案、新增 Blog 和专题文章、维护项目与资源、添加图片以及更新外部链接。
 
 相关页面和数据结构以 Astro 项目源码为准。修改完成后，应先本地预览，再执行检查、构建和 Git 推送。
 
@@ -60,7 +60,8 @@ git push
 | 页面 | 文件 |
 |---|---|
 | 首页 | `src/pages/index.astro` |
-| 知识库首页 | `src/pages/knowledge/index.astro` |
+| 专题列表 | `src/pages/topics/index.astro` |
+| 专题文章详情 | `src/pages/articles/[slug].astro` |
 | 博客首页 | `src/pages/blog/index.astro` |
 | 资源导航 | `src/pages/resources/index.astro` |
 | 项目列表 | `src/pages/projects/index.astro` |
@@ -135,7 +136,7 @@ featured: true
 example: false
 readingTime: "8 分钟"
 related:
-  - knowledge:model-predictive-control
+  - article:model-predictive-control
   - blog:impedance-control
 ---
 
@@ -167,7 +168,7 @@ for k in range(N):
 | `featured` | boolean | 否 | 是否精选 |
 | `example` | boolean | 否 | 是否为演示占位内容；正式内容省略或设为 `false` |
 | `readingTime` | string | 否 | 阅读时间 |
-| `related` | string array | 否 | 关联条目，格式为 `blog:slug` 或 `knowledge:slug` |
+| `related` | string array | 否 | 关联条目，格式为 `blog:slug` 或 `article:slug` |
 
 正文支持 Markdown、语法高亮代码块、行内 `$公式$` 和独立公式块 `$$公式$$`。MDX 文件可通过 `.mdx` 扩展名撰写；只有确实需要在正文中使用 Astro/JSX 组件时才使用 MDX。
 
@@ -187,7 +188,7 @@ draft: true
 example: true
 ```
 
-网站会显示示例标识。当前仓库中的演示文章和知识条目均已标为示例；新增真实公开内容时应省略此字段或设置为 `false`。
+网站会显示示例标识。当前仓库中的演示文章和专题文章均已标为示例；新增真实公开内容时应省略此字段或设置为 `false`。
 
 正式文章：
 
@@ -201,15 +202,15 @@ draft: false
 featured: true
 ```
 
-## 5. 新增知识库条目
+## 5. 新增专题文章
 
-知识条目使用 Markdown 文件：
+专题文章使用 Markdown Content Collection，放在：
 
 ```text
-src/content/knowledge/条目-slug.md
+src/content/articles/文章-slug.md
 ```
 
-示例：
+文件名是文章 ID，并组成详情地址 `/RoboExplore/articles/<slug>/`。专题文章用于讲解可归入某个主题的关键知识；Blog 则用于暂时无法归入专题的独立内容。
 
 ```markdown
 ---
@@ -227,40 +228,31 @@ featured: false
 example: false
 readingTime: "7 分钟"
 related:
+  - article:model-predictive-control
   - blog:mpc-introduction
 ---
 
-知识正文从这里开始。
-
-## 卡尔曼滤波
-
-卡尔曼滤波在预测与观测之间按协方差权重融合信息。
+专题文章正文从这里开始。
 ```
 
-对应公开地址：
-
-```text
-/RoboExplore/knowledge/state-estimation/
-```
-
-### 知识条目必填字段
+### 专题文章字段
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `title` | string | 是 | 知识条目标题 |
+| `title` | string | 是 | 文章标题 |
 | `description` | string | 是 | 摘要 |
 | `category` | string | 是 | 分类 ID |
 | `tags` | string array | 否 | 标签 |
 | `pubDate` | date | 是 | 创建或发布日期 |
 | `updatedDate` | date | 否 | 更新日期 |
-| `order` | number | 否 | 分类内排序 |
+| `order` | number | 否 | 专题内排序参考 |
 | `draft` | boolean | 是 | 草稿状态 |
 | `featured` | boolean | 否 | 是否精选 |
-| `example` | boolean | 否 | 是否为演示占位内容；正式内容省略或设为 `false` |
+| `example` | boolean | 否 | 是否为演示占位内容 |
 | `readingTime` | string | 否 | 阅读时间 |
-| `related` | string array | 否 | 关联条目，格式为 `blog:slug` 或 `knowledge:slug` |
+| `related` | string array | 否 | 关联条目，格式为 `blog:slug` 或 `article:slug` |
 
-页面目录会根据正文中的 Markdown 标题自动生成。关联内容必须指向已发布的博客或知识条目；无效引用会导致构建报错，避免网站静默漏掉链接。
+专题文章需在 `src/data/topics.json` 中被一个专题章节引用后，才会出现在阅读路径中。目录根据 Markdown 标题自动生成；关联内容必须指向已发布文章，无效引用会导致构建报错。原 `/knowledge/` 地址和迁入专题文章的旧 Blog 地址保留迁移页并自动跳转。
 
 ## 6. 分类管理
 
@@ -270,7 +262,7 @@ related:
 src/data/taxonomy.json
 ```
 
-文章和知识条目的 `category` 字段只能填写分类注册表中的 `id`：
+Blog 和专题文章的 `category` 字段只能填写分类注册表中的 `id`：
 
 ```yaml
 category: control-theory
@@ -307,9 +299,9 @@ category: "Control Theory"
 
 `scope` 可用值：
 
-- `knowledge`：仅知识库使用
+- `articles`：仅专题文章使用
 - `resources`：仅资源导航使用
-- `both`：知识库和资源导航共用
+- `both`：专题文章和资源导航共用
 
 新增分类后，还需要确认分类列表页、筛选逻辑和导航是否需要同步更新。
 
@@ -420,7 +412,53 @@ src/data/resources.json
 
 不要使用虚构链接代替待确认地址。`src/data/site-data.ts` 会在构建时校验 JSON 字段、分类、URL 格式以及 ID/slug 唯一性；不符合规则时构建会报错。
 
-## 9. 修改个人资料
+## 9. 创建专题合集
+
+专题合集独立于分类和标签，作为重要知识内容的编排层。分类用于领域归属，标签用于关键词聚合；专题由多个章节构成，每个章节可包含多篇专题文章和相关资源。Blog 用于尚未归入专题的零散内容，不作为专题文章的替代。
+
+专题数据维护在：
+
+```text
+src/data/topics.json
+```
+
+配置示例：
+
+```json
+{
+  "id": "robot-motion-control",
+  "title": "机器人运动控制",
+  "description": "从基础知识到实践资料的专题路径",
+  "draft": false,
+  "example": false,
+  "sections": [
+    {
+      "title": "基础知识",
+      "items": [
+        { "type": "article", "id": "your-article-slug" },
+        { "type": "article", "id": "another-article-slug" }
+      ]
+    },
+    {
+      "title": "参考资源",
+      "items": [
+        { "type": "resource", "id": "your-resource-id" }
+      ]
+    }
+  ]
+}
+```
+
+- 专题 `id` 使用唯一的小写英文 slug；每个章节按 `items` 数组顺序显示。
+- 内容引用的 `id` 必须与对应 Markdown 文件名（不含扩展名）或资源 JSON 中的 `id` 一致。
+- 仅已发布专题文章可加入公开专题；失效引用或重复条目会使构建报错。
+- 草稿专题设置 `draft: true`，不会出现在专题列表、文章回链或 Sitemap 中。
+- 只有资源 URL 已核实且 `example: false` 时，专题才会提供可点击的外部链接；否则仅显示资源信息和待核实提示。
+- 专题页面地址为 `/RoboExplore/topics/<id>/`。专题文章详情页会显示所属专题。
+
+当前专题示例标记为 `example: true`，正式使用前应按实际内容修改或移除，不要将演示条目误认为真实学习路径。
+
+## 10. 修改个人资料
 
 个人公开资料位于：
 
@@ -462,7 +500,7 @@ src/data/profile.json
 主页 URL 未确认时使用 `null`；页面只展示平台名称，不显示可点击的假链接。填写真实 URL 并确认公开后，该平台才会生成外链。
 个人资料、项目和资源数据都会在构建时校验；社交链接应为有效的 HTTP/HTTPS 地址或 `null`。
 
-## 10. 添加图片
+## 11. 添加图片
 
 推荐将公开图片放在：
 
@@ -476,7 +514,7 @@ public/images/
 public/
 └── images/
     ├── blog/
-    ├── knowledge/
+    ├── articles/
     ├── projects/
     └── common/
 ```
@@ -515,7 +553,7 @@ public/images/blog/mpc-diagram.png
 
 开发时还可使用 Astro 的 `src/assets/` 管理需要构建优化的图片，但公开静态图片建议放在 `public/images/`。
 
-## 11. 添加外部链接
+## 12. 添加外部链接
 
 外部链接包括：
 
@@ -562,7 +600,7 @@ github.com/username
 
 如果地址尚未核实，不在正式页面中生成可点击链接。当前项目会显示站外链接示例弹窗，明确提示地址待用户提供。
 
-## 12. 内容审核清单
+## 13. 内容审核清单
 
 新增或修改内容前，请逐项确认：
 
@@ -579,7 +617,7 @@ github.com/username
 - [ ] 桌面端和移动端阅读正常。
 - [ ] 内部链接使用 `/RoboExplore/` 项目基础路径。
 
-## 13. 本地预览和检查
+## 14. 本地预览和检查
 
 启动开发服务器：
 
@@ -599,7 +637,7 @@ npm run check
 npm run build
 ```
 
-生产构建会自动生成 Pagefind 搜索索引，无需手动维护索引文件。搜索索引包含已发布的博客和知识详情页；开发服务器中索引可能不可用，请用生产构建预览验证搜索。
+生产构建会自动生成 Pagefind 搜索索引，无需手动维护索引文件。搜索索引包含已发布的 Blog 和专题文章详情页；开发服务器中索引可能不可用，请用生产构建预览验证搜索。
 
 博客 RSS 订阅地址为 `https://1024robotsh.github.io/RoboExplore/rss.xml`。Feed 会按发布时间倒序列出已发布博客，并自动排除 `draft: true` 的内容；不需要手动编辑 RSS 文件。
 
@@ -611,7 +649,7 @@ npm run preview
 
 预览成功后再提交。
 
-## 14. 提交和发布
+## 15. 提交和发布
 
 提交到 GitHub：
 
@@ -636,13 +674,13 @@ git push
 https://1024robotsh.github.io/RoboExplore/
 ```
 
-## 15. 常见问题
+## 16. 常见问题
 
 ### Markdown 新增后页面没有出现
 
 检查：
 
-- 文件是否位于 `src/content/blog/` 或 `src/content/knowledge/`。
+- 文件是否位于 `src/content/blog/` 或 `src/content/articles/`。
 - Frontmatter 是否完整。
 - `draft` 是否为 `false`。
 - `category` 是否是有效分类 ID。

@@ -1,0 +1,79 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { resources, topics } from '../data/site-data';
+
+type TopicReference = {
+  type: 'article' | 'resource';
+  id: string;
+};
+
+export type TopicItem = {
+  type: TopicReference['type'];
+  title: string;
+  description: string;
+  href?: string;
+  externalUrl?: string;
+  example: boolean;
+};
+
+export type ResolvedTopic = Omit<(typeof topics)[number], 'sections'> & {
+  sections: {
+    title: string;
+    items: TopicItem[];
+  }[];
+};
+
+function resolveContentItem(
+  reference: TopicReference,
+  articles: CollectionEntry<'articles'>[],
+): TopicItem {
+  if (reference.type === 'article') {
+    const article = articles.find((entry) => entry.id === reference.id);
+    if (!article) throw new Error(`Topic references missing or unpublished article "${reference.id}".`);
+    return {
+      type: 'article',
+      title: article.data.title,
+      description: article.data.description,
+      href: `/articles/${article.id}/`,
+      example: article.data.example,
+    };
+  }
+
+  const resource = resources.find((item) => item.id === reference.id);
+  if (!resource) throw new Error(`Topic references missing resource "${reference.id}".`);
+  return {
+    type: 'resource',
+    title: resource.name,
+    description: resource.description,
+    externalUrl: resource.url && !resource.example ? resource.url : undefined,
+    example: resource.example,
+  };
+}
+
+export async function resolvePublishedTopics(): Promise<ResolvedTopic[]> {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  const resolvedReferences = new Set<string>();
+
+  return topics.filter((topic) => !topic.draft).map((topic) => ({
+    ...topic,
+    sections: topic.sections.map((section) => ({
+      ...section,
+      items: section.items.map((reference) => {
+        const key = `${topic.id}:${reference.type}:${reference.id}`;
+        if (resolvedReferences.has(key)) {
+          throw new Error(`Duplicate item "${reference.type}:${reference.id}" in topic "${topic.id}".`);
+        }
+        resolvedReferences.add(key);
+        return resolveContentItem(reference, articles);
+      }),
+    })),
+  }));
+}
+
+export function getTopicsForArticle(articleId: string) {
+  return topics
+    .filter((topic) => !topic.draft)
+    .filter((topic) => topic.sections.some((section) => (
+      section.items.some((item) => item.type === 'article' && item.id === articleId)
+    )))
+    .map(({ id, title }) => ({ id, title }));
+}

@@ -9,7 +9,7 @@ const categoryId = z.enum([
   'embodied-ai',
   'simulation',
 ]);
-const relatedContentId = z.string().regex(/^(blog|knowledge):.+$/);
+const relatedContentId = z.string().regex(/^(blog|article):.+$/);
 
 export const collections = {
   blog: defineCollection({
@@ -28,8 +28,8 @@ export const collections = {
       related: z.array(relatedContentId).default([]),
     }),
   }),
-  knowledge: defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/knowledge' }),
+  articles: defineCollection({
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/articles' }),
     schema: z.object({
       title: z.string(),
       description: z.string(),

@@ -13,8 +13,8 @@ featured: true
 example: true
 readingTime: "8 分钟"
 related:
-  - blog:mpc-introduction
-  - knowledge:state-estimation
+  - article:mpc-introduction
+  - article:state-estimation
 ---
 
 模型预测控制通过在线求解有限时域最优控制问题，利用系统模型预测未来状态，并在每个采样时刻滚动执行第一步控制量。

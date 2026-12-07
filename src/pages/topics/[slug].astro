@@ -1,0 +1,68 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { withBase } from '../../utils/base';
+import { resolvePublishedTopics, type ResolvedTopic, type TopicItem } from '../../utils/topics';
+
+export async function getStaticPaths() {
+  const publishedTopics = await resolvePublishedTopics();
+  return publishedTopics.map((topic) => ({
+    params: { slug: topic.id },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props as { topic: ResolvedTopic };
+const itemLabels: Record<TopicItem['type'], string> = {
+  article: '专题文章',
+  resource: '参考资源',
+};
+---
+<MainLayout title={topic.title} active="Topics" description={topic.description}>
+  <div class="container">
+    <nav class="caption" aria-label="面包屑">
+      <a href={withBase('/topics/')}>专题合集</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{topic.title}</span>
+    </nav>
+    <header style="margin-top:20px">
+      <div class="card-meta">
+        <span class="caption">{topic.sections.length} 个章节</span>
+        {topic.example && <span class="badge">示例专题</span>}
+      </div>
+      <h1 class="page-title" style="margin-top:12px">{topic.title}</h1>
+      <p class="lead" style="margin-top:12px">{topic.description}</p>
+    </header>
+    {topic.sections.map((section, index) => (
+      <section class="section" aria-labelledby={`topic-section-${index}`}>
+        <div class="section-head">
+          <h2 id={`topic-section-${index}`}>{section.title}</h2>
+          <span class="caption">{section.items.length} 项</span>
+        </div>
+        <div class="grid2">
+          {section.items.map((item, itemIndex) => (
+            <article class="card">
+              <div class="card-meta">
+                <span class="tag">{itemLabels[item.type]}</span>
+                <span class="caption">第 {itemIndex + 1} 项</span>
+              </div>
+              <h3 style="margin-top:16px">
+                {item.href
+                  ? <a class="topic-item-link" href={withBase(item.href)}>{item.title}</a>
+                  : item.externalUrl
+                    ? <a class="topic-item-link" href={item.externalUrl} target="_blank" rel="noopener noreferrer">{item.title} ↗</a>
+                    : item.title}
+              </h3>
+              <p class="small">{item.description}</p>
+              {item.example && <span class="badge" style="margin-top:12px">示例内容</span>}
+              {!item.href && !item.externalUrl && (
+                <p class="caption" style="margin-top:12px">资源链接尚未核实，暂不提供访问入口。</p>
+              )}
+              {item.href && <a class="small" style="display:inline-block;margin-top:12px;color:var(--accent)" href={withBase(item.href)}>阅读内容 →</a>}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+    <div class="section"><a class="button secondary" href={withBase('/topics/')}>返回专题列表</a></div>
+  </div>
+</MainLayout>

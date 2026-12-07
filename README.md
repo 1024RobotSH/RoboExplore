@@ -15,43 +15,46 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 ## 功能范围
 
 - 固定的深色框架与浅色内容区混合主题。
-- 首页、知识库、博客、资源导航、项目作品集、个人介绍和 404 页面。
-- 知识分类、博客分类、标签聚合和项目详情动态路由。
+- 首页、专题、博客、资源导航、项目作品集、个人介绍和 404 页面。
+- 专题合集可按章节组织多篇专题文章与资源。
+- 博客分类、跨内容标签聚合和项目详情动态路由。
 - 响应式桌面、平板和移动端布局。
 - 移动端导航、资源筛选和站外链接示例弹窗。
-- Pagefind 全文搜索，支持博客与知识详情的中文检索及 Ctrl/⌘+K 快捷键。
+- Pagefind 全文搜索，支持博客与专题文章的中文检索及 Ctrl/⌘+K 快捷键。
 - 自动生成博客 RSS、Sitemap 和 Pagefind 搜索索引。
 - 通过静态 JSON 和页面路由维护内容。
 - 通过 GitHub Actions 自动构建并部署到 GitHub Pages。
 
-> 博客、知识、项目和资源仍包含演示数据，页面会以「示例」徽标标注。两篇知乎资料汇总文章为已发布内容，所引用的站外链接指向知乎；其余资源外链仍待核实，正式发布前请确认真实资料与版权。
+> 专题文章、项目和资源仍包含演示数据，页面会以「示例」徽标标注。Blog 与专题文章中有三篇资料汇总文章为已发布内容，所引用的站外链接指向知乎；其余资源外链仍待核实，正式发布前请确认真实资料与版权。
 
 ## 当前内容
 
 | 类型 | 数量 | 说明 |
 | --- | --- | --- |
-| 博客 | 6 篇 | 4 篇演示文章 + 2 篇知乎资料汇总（机器人、控制理论） |
-| 知识库 | 3 条 | 控制理论方向的演示条目（MPC、阻抗控制、状态估计） |
+| Blog | 2 篇 | 1 篇演示文章 + 1 篇机器人学习资料汇总 |
+| 专题文章 | 7 篇 | 控制理论方向文章（MPC、阻抗控制、状态估计及扩展阅读） |
+| 专题 | 1 个 | 控制理论专题示例，4 个章节、7 篇文章和 1 个资源 |
 | 项目 | 4 个 | 均为演示项目，已标注状态与示例徽标 |
 | 资源 | 6 个 | 均为演示数据，站外链接待核实 |
 
 已发布的非演示文章：
 
-- [知乎机器人学习资料汇总](./src/content/blog/机器人资料总结.md)
-- [知乎控制理论学习资料汇总](./src/content/blog/控制理论学习资料汇总.md)
+- [机器人学习资料汇总](./src/content/blog/机器人资料总结.md)
+- [知乎控制理论学习资料汇总](./src/content/articles/控制理论学习资料汇总.md)
+- [卡尔曼滤波学习资料汇总](./src/content/articles/知乎卡尔曼滤波.md)
 
 ## 页面路由
 
 | 路由 | 说明 |
 | --- | --- |
 | `/` | 首页：技术方向、精选项目、最新文章与内容入口 |
-| `/knowledge/` | 知识库首页与分类浏览 |
-| `/knowledge/[slug]/` | 知识详情，含侧边目录、页内 TOC 和相关内容 |
-| `/knowledge/category/[slug]/` | 知识分类聚合 |
+| `/articles/[slug]/` | 专题文章详情，含所属专题、目录与相关内容 |
+| `/topics/` | 专题合集列表 |
+| `/topics/[slug]/` | 专题详情，按章节编排专题文章和资源 |
 | `/blog/` | 博客列表与分类过滤 |
 | `/blog/[slug]/` | 博客详情，含桌面/移动双 TOC 和相关阅读 |
 | `/blog/category/[slug]/` | 博客分类聚合 |
-| `/tags/[slug]/` | 博客与知识库跨集合标签聚合 |
+| `/tags/[slug]/` | Blog 与专题文章跨集合标签聚合 |
 | `/resources/` | 资源导航，前端分类筛选 |
 | `/projects/` | 项目作品集 |
 | `/projects/[slug]/` | 项目详情 |
@@ -61,7 +64,7 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 
 ## Phase 4 验收记录
 
-- 中文搜索回归词集 10/10 首位结果相关；搜索索引仅收录已发布的博客和知识详情页。
+- 中文搜索回归词集 10/10 首位结果相关；搜索索引仅收录已发布的 Blog 和专题文章详情页。
 - RSS 与 Sitemap 已在生产构建中生成并验证，草稿不会进入 RSS。
 - 搜索弹窗、键盘操作、404 和 390px 移动视口已验证；移动端无横向溢出。
 - Lighthouse 移动端 Performance 尚未实测：当前环境未提供 Lighthouse CLI，85+ 目标仍待测。
@@ -74,8 +77,8 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 - **GitHub：** [1024RobotSH/RoboExplore](https://github.com/1024RobotSH/RoboExplore)
 - **知乎：** 萧然（主页 URL 尚未提供，目前不生成外链）
 - **微信公众号：** 1024Robot（主页 URL 尚未提供，目前不生成外链）
-- **项目与内容：** 当前候选项目均为演示样例；博客已发布 2 篇知乎资料汇总文章，知识条目和资源仍为演示数据。
-- **图片：** 控制理论资料汇总文章使用 `src/content/blog/Images/` 下的本地配图，发布前请确认使用授权。
+- **项目与内容：** 当前候选项目均为演示样例；Blog 与专题文章中有 3 篇知乎资料汇总文章，其他专题文章和资源仍含演示数据。
+- **图片：** 控制理论资料汇总文章使用 `src/content/articles/Images/` 下的本地配图，发布前请确认使用授权。
 
 产品范围和前置输入确认记录请参阅 [PRD Phase 0](./docs/specs/RoboExplore-PRD-v1.0.md#phase-0前置输入与决策确认)。
 
@@ -125,8 +128,8 @@ npm run preview
 ├── public/                       # robots.txt、图标等公开静态资源
 ├── src/
 │   ├── content/
-│   │   ├── blog/                 # 博客 Markdown，图片放在 blog/Images/
-│   │   └── knowledge/            # 知识库 Markdown
+│   │   ├── articles/             # 专题文章 Markdown
+│   │   └── blog/                 # Blog Markdown
 │   ├── data/                     # 分类、项目、资源和个人资料 JSON
 │   ├── layouts/                  # 页面公共布局
 │   ├── pages/                    # 首页和各路由页面
@@ -138,7 +141,8 @@ npm run preview
 
 主要数据文件：
 
-- `src/data/taxonomy.json`：知识与资源分类注册表。
+- `src/data/taxonomy.json`：专题文章与资源分类注册表。
+- `src/data/topics.json`：专题章节顺序及专题文章、资源引用。
 - `src/data/projects.json`：项目作品集数据。
 - `src/data/resources.json`：资源导航数据。
 - `src/data/profile.json`：个人公开资料。
@@ -191,11 +195,11 @@ https://1024RobotSH.github.io/RoboExplore/
 - [ ] 已按 PRD 验证中文搜索回归词集。
 - [ ] 已实测 Lighthouse 移动端 Performance，或记录尚未测量的原因。
 
-## 添加博客或知识正文
+## 添加 Blog 或专题文章
 
-博客 Markdown 文件放置在 `src/content/blog/`。
+Blog Markdown 文件放置在 `src/content/blog/`，用于尚未归入专题的独立内容。
 
-知识 Markdown 文件放置在 `src/content/knowledge/`。
+专题文章 Markdown 文件放置在 `src/content/articles/`，再通过 `src/data/topics.json` 加入对应专题章节。
 
 博客文件示例：
 
@@ -215,12 +219,12 @@ readingTime: "8 分钟"
 正文从这里开始。
 ```
 
-知识文件示例：
+专题文章文件示例：
 
 ```markdown
 ---
-title: "知识条目标题"
-description: "知识条目摘要"
+title: "专题文章标题"
+description: "专题文章摘要"
 category: control-theory
 tags:
   - MPC
@@ -230,7 +234,7 @@ featured: false
 readingTime: "7 分钟"
 ---
 
-知识正文从这里开始。
+专题文章正文从这里开始。
 ```
 
 分类只能使用：
@@ -243,4 +247,4 @@ embodied-ai
 simulation
 ```
 
-新增文件后运行 `npm run check` 和 `npm run build`。`draft: true` 的内容不会生成公开详情页，也不会出现在博客或知识库列表中。
+专题文章对应 `/articles/<slug>/`。旧 `/knowledge/` 地址以及迁入专题的旧 Blog 文章地址保留静态迁移页并自动跳转。新增文件后运行 `npm run check` 和 `npm run build`；`draft: true` 的内容不会生成公开详情页或进入专题。

@@ -1,0 +1,23 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { withBase } from '../utils/base';
+
+interface Props {
+  title: string;
+  description: string;
+  redirectTo: string;
+  destinationLabel: string;
+}
+
+const { title, description, redirectTo, destinationLabel } = Astro.props;
+---
+
+<MainLayout title={title} description={description} active="Topics" redirectTo={redirectTo}>
+  <div class="container section">
+    <h1 class="page-title">{title}</h1>
+    <p class="lead" style="margin-top:16px">{description}</p>
+    <p class="small" style="margin-top:20px">
+      如果页面未自动跳转，请<a href={withBase(redirectTo)}>{destinationLabel}</a>。
+    </p>
+  </div>
+</MainLayout>

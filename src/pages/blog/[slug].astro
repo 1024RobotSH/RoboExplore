@@ -1,28 +1,57 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
 import taxonomy from '../../data/taxonomy.json';
 import { withBase } from '../../utils/base';
 import { slugify } from '../../utils/slug';
 import { getCollection, render } from 'astro:content';
 import { resolveRelatedContent } from '../../utils/related-content';
+import { resolvePublishedTopics } from '../../utils/topics';
 
 export async function getStaticPaths() {
-  const [blogPosts, knowledgeEntries] = await Promise.all([
+  const [blogPosts, articles] = await Promise.all([
     getCollection('blog', ({ data }) => !data.draft),
-    getCollection('knowledge', ({ data }) => !data.draft),
+    getCollection('articles', ({ data }) => !data.draft),
   ]);
-  return blogPosts.map((post) => ({
-    params: { slug: post.id },
-    props: { post, related: resolveRelatedContent(post.data.related, blogPosts, knowledgeEntries) },
-  }));
+  await resolvePublishedTopics();
+  const migratedBlogPosts = [
+    { slug: 'mpc-introduction', title: '模型预测控制 MPC 入门', redirectTo: '/articles/mpc-introduction/' },
+    { slug: 'impedance-control', title: '阻抗控制中的刚度调节', redirectTo: '/articles/impedance-stiffness-adjustment/' },
+    { slug: '控制理论学习资料汇总', title: '控制理论学习资料汇总', redirectTo: '/articles/控制理论学习资料汇总/' },
+    { slug: '知乎卡尔曼滤波', title: '卡尔曼滤波学习资料汇总', redirectTo: '/articles/知乎卡尔曼滤波/' },
+  ];
+  return [
+    ...blogPosts.map((post) => ({
+      params: { slug: post.id },
+      props: {
+        post,
+        title: post.data.title,
+        related: resolveRelatedContent(post.data.related, blogPosts, articles),
+      },
+    })),
+    ...migratedBlogPosts.map(({ slug, title, redirectTo }) => ({
+      params: { slug },
+      props: { title, redirectTo },
+    })),
+  ];
 }
 
-const { post, related } = Astro.props;
-const { Content, headings } = await render(post);
-const pubDate = post.data.pubDate.toLocaleDateString('zh-CN');
-const updatedDate = post.data.updatedDate?.toLocaleDateString('zh-CN');
-const category = taxonomy.find((item) => item.id === post.data.category);
+const { post, title, related = [], redirectTo } = Astro.props;
+const rendered = post ? await render(post) : null;
+const Content = rendered?.Content;
+const headings = rendered?.headings ?? [];
+const pubDate = post?.data.pubDate.toLocaleDateString('zh-CN');
+const updatedDate = post?.data.updatedDate?.toLocaleDateString('zh-CN');
+const category = post ? taxonomy.find((item) => item.id === post.data.category) : undefined;
 ---
+{redirectTo ? (
+  <LegacyRedirect
+    title={title}
+    description="此 Blog 文章已归入专题文章，原地址继续保留并跳转到新位置。"
+    redirectTo={redirectTo}
+    destinationLabel="查看迁移后的专题文章"
+  />
+) : post && Content ? (
 <MainLayout title={post.data.title} active="Blog" description={post.data.description} pagefindType="博客">
   <div class="container">
     <div class="blog-layout">
@@ -75,3 +104,4 @@ const category = taxonomy.find((item) => item.id === post.data.category);
     </div>
   </div>
 </MainLayout>
+) : null}

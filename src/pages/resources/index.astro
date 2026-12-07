@@ -3,7 +3,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import { resources, taxonomy } from '../../data/site-data';
 
 const categories = taxonomy.filter((category) => (
-  category.scope !== 'knowledge' && resources.some((resource) => resource.category === category.id)
+  category.scope !== 'articles' && resources.some((resource) => resource.category === category.id)
 ));
 ---
 <MainLayout title="资源导航" active="Resources" description="机器人、控制、强化学习和具身智能技术资源">

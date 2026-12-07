@@ -1,41 +1,9 @@
 ---
-import MainLayout from '../../layouts/MainLayout.astro';
-import taxonomy from '../../data/taxonomy.json';
-import { withBase } from '../../utils/base';
-import { getCollection } from 'astro:content';
-const categories = taxonomy.filter((item) => item.scope !== 'resources');
-const entries = (await getCollection('knowledge', ({ data }) => !data.draft))
-  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
-const featured = entries.filter((entry) => entry.data.featured);
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
 ---
-<MainLayout title="知识库" active="Knowledge" description="机器人与智能技术结构化知识库">
-  <div class="container">
-    <div class="section-head"><div><h1 class="page-title">Knowledge</h1><p class="lead" style="margin:12px 0 0">结构化概念、原理、公式与算法索引。</p></div><span class="caption">{categories.length} 分类 · {entries.length} 条公开条目</span></div>
-    <section class="section">
-      <h2>分类浏览</h2>
-      <div class="grid3" style="margin-top:24px">
-        {categories.map((category) => {
-          const count = entries.filter((entry) => entry.data.category === category.id).length;
-          return (
-          <a class="card" href={withBase(`/knowledge/category/${category.slug}/`)}>
-            <div class="card-meta"><span class="tag">{category.zhLabel}</span><span class="tag">{count} 条</span></div>
-            <h3 class="card-title" style="margin-top:16px">{category.enLabel}</h3>
-            <p class="small">{category.description}</p>
-            <p class="caption" style="margin-top:16px">id: {category.id}</p>
-          </a>
-          );
-        })}
-      </div>
-    </section>
-    <section class="section">
-      <h2>精选条目</h2>
-      {featured.map((entry) => (
-        <a class="card" style="display:block;margin-top:24px" href={withBase(`/knowledge/${entry.id}/`)}>
-          <div class="card-meta"><h3>{entry.data.title}</h3><span>{entry.data.example && <span class="badge">示例</span>} <span class="tag">Featured</span></span></div>
-          <p class="small">{entry.data.description}</p>
-        </a>
-      ))}
-      {featured.length === 0 && <p class="small">暂无精选条目。</p>}
-    </section>
-  </div>
-</MainLayout>
+<LegacyRedirect
+  title="知识库已整合到专题"
+  description="原知识库内容现以专题文章形式组织，请从专题列表开始浏览。"
+  redirectTo="/topics/"
+  destinationLabel="浏览专题列表"
+/>

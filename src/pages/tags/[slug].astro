@@ -5,13 +5,13 @@ import { getCollection } from 'astro:content';
 import { slugify } from '../../utils/slug';
 
 export async function getStaticPaths() {
-  const [blogPosts, knowledgeEntries] = await Promise.all([
+  const [blogPosts, articles] = await Promise.all([
     getCollection('blog', ({ data }) => !data.draft),
-    getCollection('knowledge', ({ data }) => !data.draft),
+    getCollection('articles', ({ data }) => !data.draft),
   ]);
   const tags = [
     ...blogPosts.flatMap((post) => post.data.tags),
-    ...knowledgeEntries.flatMap((entry) => entry.data.tags),
+    ...articles.flatMap((entry) => entry.data.tags),
   ];
   return [...new Set(tags.map((tag) => slugify(tag)))].map((slug) => ({ params: { slug } }));
 }
@@ -20,21 +20,21 @@ const normalizedTag = slug;
 const blogPosts = await getCollection('blog', ({ data }) => (
   !data.draft && data.tags.some((tag) => slugify(tag) === normalizedTag)
 ));
-const knowledgeEntries = await getCollection('knowledge', ({ data }) => (
+const articles = await getCollection('articles', ({ data }) => (
   !data.draft && data.tags.some((tag) => slugify(tag) === normalizedTag)
 ));
 ---
 <MainLayout title={`标签 ${slug}`} description={`${slug} 标签聚合`}>
   <div class="container">
-    <div class="card-meta"><span class="tag">{slug}</span><span class="caption">共 {blogPosts.length + knowledgeEntries.length} 条内容</span></div>
+    <div class="card-meta"><span class="tag">{slug}</span><span class="caption">共 {blogPosts.length + articles.length} 条内容</span></div>
     <h1 class="page-title" style="margin-top:16px">标签：{slug}</h1>
-    <p class="lead" style="margin-top:12px">聚合所有带有该标签的文章与知识条目。</p>
+    <p class="lead" style="margin-top:12px">聚合所有带有该标签的 Blog 与专题文章。</p>
     <section class="section grid2">
       {blogPosts.map((post) => (
         <a class="card" href={withBase(`/blog/${post.id}/`)}><h3>{post.data.title}</h3><p class="small">Blog · {post.data.pubDate.toLocaleDateString('zh-CN')} {post.data.example ? '· 示例' : ''}</p></a>
       ))}
-      {knowledgeEntries.map((entry) => (
-        <a class="card" href={withBase(`/knowledge/${entry.id}/`)}><h3>{entry.data.title}</h3><p class="small">Knowledge · {entry.data.pubDate.toLocaleDateString('zh-CN')} {entry.data.example ? '· 示例' : ''}</p></a>
+      {articles.map((entry) => (
+        <a class="card" href={withBase(`/articles/${entry.id}/`)}><h3>{entry.data.title}</h3><p class="small">专题文章 · {entry.data.pubDate.toLocaleDateString('zh-CN')} {entry.data.example ? '· 示例' : ''}</p></a>
       ))}
     </section>
   </div>

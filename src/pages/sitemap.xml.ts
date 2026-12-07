@@ -1,12 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { projects, taxonomy } from '../data/site-data';
+import { projects } from '../data/site-data';
 import { withBase } from '../utils/base';
 import { slugify } from '../utils/slug';
+import { resolvePublishedTopics } from '../utils/topics';
 
 const staticPages = [
   '/',
-  '/knowledge/',
+  '/topics/',
   '/blog/',
   '/resources/',
   '/projects/',
@@ -26,26 +27,26 @@ export const GET: APIRoute = async ({ site }) => {
   if (!site) throw new Error('Astro site URL is required to generate the sitemap.');
 
   const blogPosts = await getCollection('blog', ({ data }) => !data.draft);
-  const knowledgeEntries = await getCollection('knowledge', ({ data }) => !data.draft);
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  const publishedTopics = await resolvePublishedTopics();
   const blogTags = [...new Set([
     ...blogPosts.flatMap((post) => post.data.tags),
-    ...knowledgeEntries.flatMap((entry) => entry.data.tags),
+    ...articles.flatMap((entry) => entry.data.tags),
   ].map((tag) => slugify(tag)))];
   const blogCategories = [...new Set(blogPosts.map((post) => post.data.category))];
-  const knowledgeCategories = taxonomy.filter((category) => category.scope !== 'resources');
   const pages: { path: string; lastmod?: Date }[] = [
     ...staticPages.map((path) => ({ path })),
     ...blogPosts.map((post) => ({
       path: `/blog/${post.id}/`,
       lastmod: post.data.updatedDate,
     })),
-    ...knowledgeEntries.map((entry) => ({
-      path: `/knowledge/${entry.id}/`,
+    ...articles.map((entry) => ({
+      path: `/articles/${entry.id}/`,
       lastmod: entry.data.updatedDate,
     })),
     ...projects.map((project) => ({ path: `/projects/${project.slug}/` })),
+    ...publishedTopics.map((topic) => ({ path: `/topics/${topic.id}/` })),
     ...blogCategories.map((category) => ({ path: `/blog/category/${category}/` })),
-    ...knowledgeCategories.map((category) => ({ path: `/knowledge/category/${category.slug}/` })),
     ...blogTags.map((tag) => ({ path: `/tags/${encodeURIComponent(tag)}/` })),
   ];
   const uniquePages = [...new Map(pages.map((page) => [page.path, page])).values()];

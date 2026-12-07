@@ -3,6 +3,7 @@ import taxonomyData from './taxonomy.json';
 import resourceData from './resources.json';
 import projectData from './projects.json';
 import profileData from './profile.json';
+import topicData from './topics.json';
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const externalUrlSchema = z.url().refine(
@@ -15,7 +16,7 @@ const taxonomySchema = z.array(z.object({
   enLabel: z.string().min(1),
   zhLabel: z.string().min(1),
   slug: slugSchema,
-  scope: z.enum(['knowledge', 'resources', 'both']),
+  scope: z.enum(['articles', 'resources', 'both']),
   description: z.string().min(1),
 }));
 
@@ -26,7 +27,7 @@ export const taxonomy = assertUniqueBy(
   'taxonomy slug',
 );
 const resourceCategories = new Set(
-  taxonomy.filter((category) => category.scope !== 'knowledge').map((category) => category.id),
+  taxonomy.filter((category) => category.scope !== 'articles').map((category) => category.id),
 );
 
 const resourceSchema = z.object({
@@ -69,6 +70,23 @@ const profileSchema = z.object({
   })),
 });
 
+const topicItemSchema = z.object({
+  type: z.enum(['article', 'resource']),
+  id: z.string().min(1),
+});
+
+const topicSchema = z.object({
+  id: slugSchema,
+  title: z.string().min(1),
+  description: z.string().min(1),
+  draft: z.boolean().default(false),
+  example: z.boolean().default(false),
+  sections: z.array(z.object({
+    title: z.string().min(1),
+    items: z.array(topicItemSchema).min(1),
+  })).min(1),
+});
+
 function assertUniqueBy<T>(items: T[], key: (item: T) => string, label: string): T[] {
   const seen = new Set<string>();
   for (const item of items) {
@@ -87,3 +105,5 @@ export const projects = assertUniqueBy(
   'project slug',
 );
 export const profile = profileSchema.parse(profileData);
+const parsedTopics = topicSchema.array().parse(topicData);
+export const topics = assertUniqueBy(parsedTopics, (topic) => topic.id, 'topic id');

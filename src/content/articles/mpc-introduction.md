@@ -13,8 +13,8 @@ featured: true
 example: true
 readingTime: "8 分钟"
 related:
-  - knowledge:model-predictive-control
-  - blog:impedance-control
+  - article:model-predictive-control
+  - article:impedance-stiffness-adjustment
 ---
 
 这篇文章用尽可能少的代码说明 MPC 的核心思想：用模型预测未来，用优化决定当下。

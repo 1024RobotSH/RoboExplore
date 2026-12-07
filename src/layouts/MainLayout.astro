@@ -6,7 +6,8 @@ interface Props {
   title: string;
   description?: string;
   active?: string;
-  pagefindType?: '博客' | '知识';
+  pagefindType?: '博客' | '专题文章';
+  redirectTo?: string;
 }
 
 const {
@@ -14,8 +15,10 @@ const {
   description = 'RoboExplore - Explore Robotics, Control and Intelligence',
   active = '',
   pagefindType,
+  redirectTo,
 } = Astro.props;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
+const canonicalPath = redirectTo ? withBase(redirectTo) : Astro.url.pathname;
+const canonicalUrl = new URL(canonicalPath, Astro.url.origin).href;
 ---
 
 <!doctype html>
@@ -25,6 +28,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {redirectTo && <meta name="robots" content="noindex" />}
+    {redirectTo && <meta http-equiv="refresh" content={`0;url=${withBase(redirectTo)}`} />}
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="alternate" type="application/rss+xml" title="RoboExplore 博客 RSS" href={withBase('/rss.xml')} />
     {import.meta.env.PROD && <link rel="stylesheet" href={withBase('/pagefind/pagefind-component-ui.css')} />}
@@ -49,7 +54,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
         <nav class="desktop-nav" aria-label="主导航">
           {[
             ['Home', '/'],
-            ['Knowledge', '/knowledge/'],
+            ['Topics', '/topics/'],
             ['Blog', '/blog/'],
             ['Resources', '/resources/'],
             ['Projects', '/projects/'],
@@ -59,7 +64,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
           ))}
         </nav>
         <div class="header-actions">
-          <button class="search-trigger" type="button" aria-label="搜索文章和知识" aria-keyshortcuts="Control+K Meta+K" data-search-trigger>
+          <button class="search-trigger" type="button" aria-label="搜索博客和专题文章" aria-keyshortcuts="Control+K Meta+K" data-search-trigger>
             <svg class="lucide" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <span>搜索</span>
             <kbd>Ctrl K</kbd>
@@ -79,9 +84,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
         </button>
       </div>
       <pagefind-config bundle-path={withBase('/pagefind/')} base-url={withBase('/')} lang="zh-CN"></pagefind-config>
-      <pagefind-input placeholder="输入关键词搜索博客和知识库"></pagefind-input>
+      <pagefind-input placeholder="输入关键词搜索博客和专题文章"></pagefind-input>
       <p class="search-unavailable" id="search-unavailable" tabindex="-1" hidden>搜索索引尚未生成。请先运行 npm run build，或访问部署后的网站使用搜索。</p>
-      <pagefind-summary class="search-summary" default-message="搜索博客与知识库内容"></pagefind-summary>
+      <pagefind-summary class="search-summary" default-message="搜索博客与专题文章"></pagefind-summary>
       <pagefind-results class="search-results">
         <script is:inline is:raw type="text/pagefind-template">
           <li class="search-result">
@@ -106,7 +111,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
         </div>
         {[
           ['Home', '/'],
-          ['Knowledge', '/knowledge/'],
+          ['Topics', '/topics/'],
           ['Blog', '/blog/'],
           ['Resources', '/resources/'],
           ['Projects', '/projects/'],
