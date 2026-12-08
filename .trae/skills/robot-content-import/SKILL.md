@@ -1,0 +1,235 @@
+---
+name: robot-content-import
+description: 导入 Markdown 文章到 RoboExplore，判断归入 blog 或专题文章，修复 frontmatter、表格、列表、图片和标题格式并验证构建。当用户要求导入文章、新增专题文章或整理 Markdown 排版时使用。
+---
+
+# RoboExplore 内容导入
+
+把外部 Markdown 源文件整理成可构建、可发布的 RoboExplore 内容。目标是完成归属判断、文件落位、元数据修复、正文排版和构建验证，而不是只做格式转换。
+
+## 何时使用
+
+- 用户提供 Markdown 文件或粘贴文章，要求导入网站。
+- 用户要求新增专题文章、博客文章或专题合集。
+- 用户要求修复文章里的表格、列表、图片、标题、公式或链接排版。
+
+不适用于纯代码功能开发、与内容导入无关的页面改版。
+
+## 工作流
+
+### 1. 先读取现状
+
+至少检查：
+
+- 源文件全文和它的图片、附件位置。
+- `src/content/blog/` 与 `src/content/articles/` 现有文件名。
+- `src/data/topics.json` 现有专题和引用。
+- `src/data/taxonomy.json` 可用分类。
+- `src/data/resources.json` 可用资源。
+- `docs/CONTENT_GUIDE.md` 中与本次内容类型相关的章节。
+
+不要凭记忆假设文件名、专题 ID 或分类 ID。
+
+### 2. 判断放入 Blog 还是专题文章
+
+| 内容特征 | 归属 |
+|---|---|
+| 多篇文章构成连续学习路径，需要章节编排 | `src/content/articles/`，并加入一个专题 |
+| 单篇独立总结、资料汇总、经验记录，无法自然归入现有专题 | `src/content/blog/` |
+| 外部资源清单、课程、工具入口 | 优先维护 `src/data/resources.json`，不要硬写成文章 |
+| 自己的开源项目 | 维护 `src/data/projects.json`，不要写成文章 |
+
+专题文章必须能回答“它属于哪条学习路径的哪一章”。如果只是资料堆叠，放 Blog 更合适。无法判断归属时，默认放 Blog，并向用户说明理由；不要擅自把独立文章塞进不相关专题。
+
+Blog 不能被 `topics.json` 引用。若文章需要进入专题，必须放在 `src/content/articles/`。
+
+### 3. 文件名与文章 ID
+
+- 不要直接修改用户上传的源文件；先复制到目标内容目录，再在副本上整理。
+- 文件名就是文章 ID，也是 URL 的一部分。
+- 只使用小写英文、数字、短横线和中文，不要空格、大写英文、下划线。
+- 推荐格式：`01-mujoco入门与环境搭建.md`、`05-机器人逆运动学.md`。
+- Astro 会把 ID 中的英文转成小写、空格转成短横线；`topics.json` 必须引用归一化后的 ID。
+- 重命名已发布文章时，同步更新所有专题引用、相关文章引用和旧地址跳转。
+
+### 4. 修复 Frontmatter
+
+Blog 模板：
+
+```markdown
+---
+title: "文章标题"
+description: "一句话摘要"
+pubDate: 2026-12-08
+updatedDate: 2026-12-08
+category: control-theory
+tags:
+  - 控制理论
+draft: false
+featured: false
+example: false
+readingTime: "8 分钟"
+related:
+  - article:model-predictive-control
+  - blog:mpc-introduction
+---
+```
+
+专题文章模板：
+
+```markdown
+---
+title: "文章标题"
+description: "一句话摘要"
+category: simulation
+tags:
+  - MuJoCo
+  - 仿真
+pubDate: 2026-12-08
+updatedDate: 2026-12-08
+order: 1
+draft: false
+featured: false
+example: false
+readingTime: "8 分钟"
+related:
+  - article:state-estimation
+---
+```
+
+硬性规则：
+
+- `category` 只能是 `robotics`、`control-theory`、`reinforcement-learning`、`embodied-ai`、`simulation`，不能写中文名称。
+- `draft` 必须是 `false`，否则文章不会生成详情页，专题引用也会报错。
+- `example` 只在内容确为演示占位时为 `true`；真实内容省略或设为 `false`。
+- `related` 只接受 `blog:slug` 或 `article:slug`，不接受 `knowledge:`。
+- 日期使用 `YYYY-MM-DD`。
+- 标题不要重复写在正文里；详情页已经渲染 `title`。
+
+### 5. 整理正文格式
+
+#### 标题
+
+- 正文从 `##` 开始，不要再用 `#` 写文章标题。
+- 不要写 `Step1:`、`Step2:` 这类手工序号，页面会自动编号。
+- 标题不要用反引号包裹 XML 标签，例如不要写 ``## `<worldbody>` — 说明``，改为 `## worldbody：说明`。
+- 标题层级保持连续，避免跳级使用 `####`。
+
+#### 表格
+
+表格必须是标准管道表，前后留空行，并且有分隔行：
+
+```markdown
+| 属性 | 说明 | 示例 |
+|---|---|---|
+| `name` | 刚体名称 | `name="table"` |
+| `pos` | 相对位置 | `pos="0 0 0.5"` |
+```
+
+- 分隔行不能省略，否则会渲染成普通文本。
+- 列数不要过多；移动端表格支持横向滚动，但列越少越易读。
+- 单元格内的代码用行内反引号，不要塞入大段代码块。
+
+#### 列表
+
+- 无序列表使用 `-`，有序列表使用 `1.`。
+- 列表前保留空行，避免被当成上一段的一部分。
+- 嵌套列表缩进两个空格。
+- 不要手工输入圆点或数字字符，CSS 会恢复列表标记。
+
+#### 图片
+
+- 专题文章图片放在 `src/content/articles/Images/`，Blog 图片放在对应内容目录的 `Images/`。
+- 使用相对路径：`![说明](./Images/example.png)`。
+- `alt` 必须描述图片内容，不能为空。
+- 优先使用 WebP 或压缩后的 PNG/JPEG；超过 1 MB 的图片先压缩。
+- 不要引用本地临时路径、桌面路径或未授权截图。
+- 页面样式已统一处理居中、最大宽度和最大高度，无需在 Markdown 里写 HTML 宽度。
+
+#### 代码、公式与链接
+
+- 代码块必须带语言标记，例如 ```python、```bash、```xml。
+- 行内代码使用反引号，适合命令、字段名、文件名。
+- 行内公式使用 `$...$`，独立公式使用 `$$...$$`。
+- 外部链接使用 `[文字](https://...)` 或 `<https://...>`，不要写成 `**https://...**`。
+- 强调重点用 `**加粗**`，不要整段加粗。
+- 引用说明使用 `>`，不要用普通段落模拟引用。
+
+### 6. 加入专题
+
+在 `src/data/topics.json` 中追加或修改专题：
+
+```json
+{
+  "id": "robot-motion-control",
+  "title": "机器人运动控制",
+  "description": "专题简介",
+  "draft": false,
+  "example": false,
+  "sections": [
+    {
+      "title": "基础知识",
+      "items": [
+        { "type": "article", "id": "01-robotics-basics" },
+        { "type": "article", "id": "02-forward-kinematics" }
+      ]
+    },
+    {
+      "title": "参考资源",
+      "items": [
+        { "type": "resource", "id": "robotics-kinematics" }
+      ]
+    }
+  ]
+}
+```
+
+规则：
+
+- 专题 `id` 唯一，使用小写英文和短横线。
+- `items` 中的文章 ID 必须与 `src/content/articles/` 中的文件名完全一致，并经过小写归一化。
+- 资源 ID 必须存在于 `src/data/resources.json`。
+- 同一专题内不能重复引用同一文章或资源。
+- 草稿专题设置 `draft: true`，草稿专题不会校验其中引用，也不会出现在页面。
+- JSON 不能有注释、尾随逗号或 `};`。
+
+### 7. 验证
+
+依次执行：
+
+```powershell
+npm run check
+npm run build
+```
+
+构建通过后确认：
+
+- 新文章路由 `/articles/<id>/` 或 `/blog/<id>/` 已生成。
+- 专题页 `/topics/<topic-id>/` 中包含新文章。
+- 文章详情页左侧“所属专题”下出现该专题的文章列表。
+- 表格有边框和居中文字，列表有圆点，图片居中且不超宽。
+
+## 常见报错对照
+
+| 报错 | 原因 | 修复 |
+|---|---|---|
+| `Topic references missing or unpublished article "X"` | 专题引用的 ID 不存在、大小写不一致、文章 `draft: true` 或缺少 frontmatter | 用归一化后的文件名 ID，补全 frontmatter，设 `draft: false` |
+| `Topic references missing resource "X"` | 资源 ID 不在 `resources.json` | 补资源或改用正确 ID |
+| `Invalid enum value` 或分类校验失败 | `category` 写了中文名称 | 改为 taxonomy 中的英文 ID |
+| `Duplicate item ... in topic` | 同一专题重复引用 | 删除重复项 |
+| 表格显示成普通文本 | 缺少表头分隔行或表格前后没有空行 | 补 `|---|---|` 和空行 |
+| 列表没有圆点 | CSS 被重置或列表前缺少空行 | 保持标准 Markdown 列表，项目样式已统一恢复 |
+| 图片不显示 | 路径错误、大小写不一致、图片未放进内容目录 | 使用 `./Images/...` 并核对文件名 |
+| 路由冲突 | 同一 slug 同时存在真实 Blog 和旧地址跳转 | 删除或调整 `src/pages/blog/[slug].astro` 中的旧映射 |
+
+## 完成后输出
+
+向用户简要报告：
+
+- 文件放在 `blog` 还是 `articles`，为什么。
+- 是否加入专题，专题 ID 和章节。
+- 修复了哪些格式问题。
+- `npm run check` 和 `npm run build` 的结果。
+- 新页面的访问路径。
+
+不要提交或推送 Git，除非用户明确要求。

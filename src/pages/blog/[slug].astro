@@ -7,6 +7,7 @@ import { slugify } from '../../utils/slug';
 import { getCollection, render } from 'astro:content';
 import { resolveRelatedContent } from '../../utils/related-content';
 import { resolvePublishedTopics } from '../../utils/topics';
+import { numberHeadings } from '../../utils/headings';
 
 export async function getStaticPaths() {
   const [blogPosts, articles] = await Promise.all([
@@ -17,9 +18,9 @@ export async function getStaticPaths() {
   const migratedBlogPosts = [
     { slug: 'mpc-introduction', title: '模型预测控制 MPC 入门', redirectTo: '/articles/mpc-introduction/' },
     { slug: 'impedance-control', title: '阻抗控制中的刚度调节', redirectTo: '/articles/impedance-stiffness-adjustment/' },
-    { slug: '控制理论学习资料汇总', title: '控制理论学习资料汇总', redirectTo: '/articles/控制理论学习资料汇总/' },
-    { slug: '知乎卡尔曼滤波', title: '卡尔曼滤波学习资料汇总', redirectTo: '/articles/知乎卡尔曼滤波/' },
+    { slug: '知乎卡尔曼滤波', title: '卡尔曼滤波学习资料汇总', redirectTo: '/blog/卡尔曼滤波资料汇总/' },
   ];
+  const sortedBlogPosts = [...blogPosts].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
   return [
     ...blogPosts.map((post) => ({
       params: { slug: post.id },
@@ -27,6 +28,10 @@ export async function getStaticPaths() {
         post,
         title: post.data.title,
         related: resolveRelatedContent(post.data.related, blogPosts, articles),
+        recentPosts: sortedBlogPosts
+          .filter((item) => item.id !== post.id)
+          .slice(0, 5)
+          .map((item) => ({ id: item.id, title: item.data.title, pubDate: item.data.pubDate })),
       },
     })),
     ...migratedBlogPosts.map(({ slug, title, redirectTo }) => ({
@@ -36,10 +41,11 @@ export async function getStaticPaths() {
   ];
 }
 
-const { post, title, related = [], redirectTo } = Astro.props;
+const { post, title, related = [], recentPosts = [], redirectTo } = Astro.props;
 const rendered = post ? await render(post) : null;
 const Content = rendered?.Content;
 const headings = rendered?.headings ?? [];
+const tocHeadings = numberHeadings(headings);
 const pubDate = post?.data.pubDate.toLocaleDateString('zh-CN');
 const updatedDate = post?.data.updatedDate?.toLocaleDateString('zh-CN');
 const category = post ? taxonomy.find((item) => item.id === post.data.category) : undefined;
@@ -47,7 +53,7 @@ const category = post ? taxonomy.find((item) => item.id === post.data.category) 
 {redirectTo ? (
   <LegacyRedirect
     title={title}
-    description="此 Blog 文章已归入专题文章，原地址继续保留并跳转到新位置。"
+    description="此文章地址已更新，原地址继续保留并跳转到新位置。"
     redirectTo={redirectTo}
     destinationLabel="查看迁移后的专题文章"
   />
@@ -66,12 +72,12 @@ const category = post ? taxonomy.find((item) => item.id === post.data.category) 
         <p class="lead" style="margin-top:12px">{post.data.description}</p>
         <p class="caption" style="margin-top:16px">{pubDate} · {post.data.readingTime ?? '阅读时间待补充'}{updatedDate ? ` · 更新于 ${updatedDate}` : ''}</p>
         {post.data.example && <p class="caption"><span class="badge">演示文章，非真实发布内容</span></p>}
-        {headings.some((heading) => heading.depth > 1) && (
+        {tocHeadings.length > 0 && (
           <details class="article-toc-mobile">
             <summary>本页目录</summary>
             <ul>
-              {headings.filter((heading) => heading.depth > 1).map((heading) => (
-                <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+              {tocHeadings.map((heading) => (
+                <li><a href={`#${heading.slug}`}>{heading.number} {heading.text}</a></li>
               ))}
             </ul>
           </details>
@@ -91,14 +97,31 @@ const category = post ? taxonomy.find((item) => item.id === post.data.category) 
           </section>
         )}
       </article>
-      {headings.some((heading) => heading.depth > 1) && (
-        <nav class="knowledge-toc blog-toc" aria-label="本页目录">
-          <p class="caption" style="color:var(--accent)">本页目录</p>
-          <div class="small" style="display:grid;gap:12px;margin-top:16px">
-            {headings.filter((heading) => heading.depth > 1).map((heading) => (
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            ))}
-          </div>
+      {(tocHeadings.length > 0 || recentPosts.length > 0) && (
+        <nav class="knowledge-toc blog-toc" aria-label="文章导航">
+          {tocHeadings.length > 0 && (
+            <div class="blog-side-section">
+              <p class="caption" style="color:var(--accent)">本页目录</p>
+              <div class="small" style="display:grid;gap:12px;margin-top:16px">
+                {tocHeadings.map((heading) => (
+                  <a href={`#${heading.slug}`}>{heading.number} {heading.text}</a>
+                ))}
+              </div>
+            </div>
+          )}
+          {recentPosts.length > 0 && (
+            <div class="blog-side-section">
+              <p class="caption" style="color:var(--accent)">最近发表</p>
+              <div class="blog-recent-list">
+                {recentPosts.map((recentPost) => (
+                  <a href={withBase(`/blog/${recentPost.id}/`)}>
+                    <span>{recentPost.title}</span>
+                    <span class="caption">{recentPost.pubDate.toLocaleDateString('zh-CN')}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </nav>
       )}
     </div>

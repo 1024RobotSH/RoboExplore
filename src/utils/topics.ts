@@ -69,11 +69,25 @@ export async function resolvePublishedTopics(): Promise<ResolvedTopic[]> {
   }));
 }
 
-export function getTopicsForArticle(articleId: string) {
-  return topics
-    .filter((topic) => !topic.draft)
+export function getTopicsForArticle(articleId: string, publishedTopics: ResolvedTopic[]) {
+  const currentHref = `/articles/${articleId}/`;
+
+  return publishedTopics
     .filter((topic) => topic.sections.some((section) => (
-      section.items.some((item) => item.type === 'article' && item.id === articleId)
+      section.items.some((item) => item.type === 'article' && item.href === currentHref)
     )))
-    .map(({ id, title }) => ({ id, title }));
+    .map((topic) => ({
+      id: topic.id,
+      title: topic.title,
+      articles: topic.sections
+        .flatMap((section) => section.items)
+        .filter((item): item is TopicItem & { href: string } => (
+          item.type === 'article' && Boolean(item.href)
+        ))
+        .map((item) => ({
+          title: item.title,
+          href: item.href,
+          current: item.href === currentHref,
+        })),
+    }));
 }

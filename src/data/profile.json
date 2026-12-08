@@ -11,12 +11,13 @@
     {
       "platform": "知乎",
       "label": "知乎：萧然",
-      "url": null
+      "url": "https://www.zhihu.com/people/xiao-ran-63-64"
     },
     {
       "platform": "微信公众号",
       "label": "微信公众号：1024Robot",
-      "url": null
+      "url": null,
+      "qrImage": "/images/1024Robotqrcode.jpg"
     }
   ]
 }

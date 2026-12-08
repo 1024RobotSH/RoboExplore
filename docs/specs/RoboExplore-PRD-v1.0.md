@@ -3,9 +3,9 @@
 **产品名称：** RoboExplore\
 **中文定位：** 个人技术门户 / 机器人专题学习平台\
 **英文副标题：** Explore Robotics, Control & Intelligence\
-**文档版本：** V1.2（专题文章架构修订）\
+**文档版本：** V1.3（内容模型与资源整理修订）\
 **文档状态：** 开发基线\
-**最后更新：** 2026-12-06\
+**最后更新：** 2026-12-08\
 **目标部署平台：** GitHub Pages\
 **目标技术栈：** Astro + TypeScript + Tailwind CSS + Markdown/MDX
 
@@ -21,7 +21,9 @@ Coding Agent 开发和项目验收的统一依据。
 
 文件名沿用 `RoboExplore-PRD-v1.0.md` 以保持既有引用稳定，文档内容版本以头部标注的 V1.2 为准。
 
-**本次架构修订（V1.2）** 取消独立 Knowledge 栏目，将体系化知识归入“专题 → 章节 → 多篇专题文章”，保留 Blog 作为暂未归入专题的独立内容归档；同步调整导航、路由、内容模型、旧链接兼容和维护文档。此前 V1.1 对主题、搜索、SEO、分类法及验收的基线要求继续有效。
+**V1.2 架构修订** 取消独立 Knowledge 栏目，将体系化知识归入“专题 → 章节 → 多篇专题文章”，保留 Blog 作为暂未归入专题的独立内容归档；同步调整导航、路由、内容模型、旧链接兼容和维护文档。
+
+**本次 V1.3 修订** 明确专题、Blog、Resources、Projects 四类内容的边界与放置规则；补充资源的“领域 + 形态 + 标签”三层归纳方式、外链跳转与链接巡检规范；同步修正 README、内容维护指南和验收项。此前 V1.1 对搜索、SEO、分类法的基线要求继续有效。
 
 # 1. 产品概述
 
@@ -44,11 +46,13 @@ RoboExplore
 RoboExplore 不只是个人博客，而是一个综合型个人技术门户，包含：
 
 1.  个人技术品牌门户。
-2.  机器人与控制领域专题学习内容。
-3.  暂未归入专题的技术博客与文章归档。
-4.  技术资源导航。
-5.  AI Coding 与个人开发项目展示。
+2.  专题学习内容：按“专题 → 章节 → 专题文章”组织。
+3.  暂未归入专题的独立 Blog 归档。
+4.  外部技术资源导航：记录学习网站、课程、论文、工具等链接。
+5.  个人开发项目展示：优先展示公开在 GitHub 的项目。
 6.  个人介绍与公开技术方向展示。
+
+四类核心内容（专题文章 / Blog / Resources / Projects）的边界和放置规则见 §3.3、§7、§8、§9 与 §11.1。专题是编排层，不承载正文；资源只记录外部入口，不复制正文；项目只展示自己的作品。
 
 ## 1.3 产品目标
 
@@ -105,13 +109,19 @@ V1.0 必须实现：
 -   基础 SEO：每页唯一 title 与 description、canonical URL、Open Graph 元数据、favicon、`sitemap.xml`、`robots.txt`，以及 404 页面。
 -   GitHub Actions 自动构建和 GitHub Pages 部署。
 
-## 2.2 V1.1 候选范围
+## 2.2 V1.1 能力状态
 
--   Pagefind 全文搜索，并同步开放导航搜索入口（V1.0 不提供搜索入口）。
+已交付：
+
+-   Pagefind 全文搜索，并同步开放导航搜索入口。
 -   RSS 订阅。
--   更完善的标签聚合页。
+-   标签聚合页。
+-   资源领域分类筛选。
+
+后续候选：
+
 -   阅读进度条。
--   资源筛选体验优化。
+-   资源类型、标签和关键词筛选，以及独立精选资源区。
 -   页面性能和无障碍优化。
 
 ## 2.3 V2.0 候选范围
@@ -169,7 +179,18 @@ V2.0 功能不应成为 V1.0 上线的前置条件。
 
 ## 3.3 专题合集
 
-专题合集是体系化内容的人工编排层，采用“专题 → 章节 → 多篇专题文章”，章节可附带相关资源。Blog 用于暂未归入专题的零散文章，不作为专题文章的替代。分类表示领域归属，标签表示关键词关联。专题数据统一维护于 `src/data/topics.json`，文章存放在 `src/content/articles/`，页面路由为 `/topics/`、`/topics/[slug]/` 和 `/articles/[slug]/`。公开专题只能引用已发布专题文章和存在的资源 ID；无效或重复引用导致构建失败。专题文章详情页列出所属专题，草稿专题不公开、不进入 Sitemap。
+专题合集是体系化内容的人工编排层，采用“专题 → 章节 → 多篇专题文章”，章节可附带相关资源。Blog 用于暂未归入专题的零散文章，不作为专题文章的替代。分类表示领域归属，标签表示关键词关联。专题数据统一维护于 `src/data/topics.json`，文章存放在 `src/content/articles/`，页面路由为 `/topics/`、`/topics/[slug]/` 和 `/articles/[slug]/`。
+
+专题与文章的边界规则：
+
+- 专题只是编排层，不承载正文；正文始终是专题文章或 Blog。
+- 一个专题可包含多个章节，章节顺序和章节内条目顺序均由 `topics.json` 的数组顺序决定。
+- 一篇专题文章可以被多个专题引用；同一专题内不能重复引用同一文章或资源。
+- 专题文章的 `order` 字段仅作参考，不参与专题排序。
+- 没有被任何专题引用的专题文章仍会生成详情页，并进入标签、搜索和 Sitemap，但不会出现在专题阅读路径中；这类内容应优先放 Blog。
+- 公开专题只能引用已发布专题文章和存在的资源 ID；无效或重复引用导致构建失败。
+- 专题文章详情页列出所属专题，草稿专题不公开、不进入 Sitemap。
+- 章节可以引用资源；资源只在 `resources.json` 维护一份，专题不复制资源数据。
 
 # 4. 全局布局与公共功能
 
@@ -353,7 +374,7 @@ V1.0 不提供搜索入口和搜索功能；V1.1 使用 Pagefind 实现静态全
 
 专题列表 `/topics/` 展示公开专题的标题、简介、章节数及内容数量。专题详情 `/topics/[slug]/` 按配置顺序展示章节，每章可包含多篇专题文章及参考资源。
 
-专题数据位于 `src/data/topics.json`。每个章节的 `items` 是有序数组，允许 `article` 和 `resource` 类型；专题文章 ID 对应 `src/content/articles/<id>.md`，资源 ID 对应 `src/data/resources.json`。未发布或不存在的引用、同一专题内重复引用必须在构建时明确报错。草稿专题不公开、不进入 Sitemap。
+专题数据位于 `src/data/topics.json`。每个章节的 `items` 是有序数组，允许 `article` 和 `resource` 类型；专题文章 ID 由 Astro 从 `src/content/articles/` 下的文件名归一化生成（英文转小写、中文保留），资源 ID 对应 `src/data/resources.json`。未发布或不存在的引用、同一专题内重复引用必须在构建时明确报错。草稿专题不公开、不进入 Sitemap。
 
 ## 6.3 专题文章详情
 
@@ -381,23 +402,29 @@ V1.0 不提供搜索入口和搜索功能；V1.1 使用 Pagefind 实现静态全
 
 ## 7.1 产品目标
 
-集中展示完整技术文章、经验分享、学习记录和技术观点。
+集中展示暂时无法归入专题的完整技术文章、经验分享、学习记录和技术观点。
 
 Blog 与专题文章的区别：
 
--   Blog：暂时无法归入专题的独立内容、经验分享和零散记录。
--   专题文章：归属某个专题的知识讲解，按“专题 → 章节 → 多篇文章”组织。
+-   Blog：暂时无法归入专题的独立内容、经验分享和零散记录；不参与专题阅读路径，进入 RSS。
+-   专题文章：归属某个专题的知识讲解，按“专题 → 章节 → 多篇文章”组织；不进入 RSS。
+
+放置决策：如果内容已经属于一个可排序、可扩展的学习主题，应优先放专题文章；只有在主题尚未稳定或内容确实独立时放 Blog。同一内容不得在 Blog 和专题文章中重复发布。
 
 ## 7.2 博客列表页
 
-包含：
+当前版本已实现：
 
 -   文章列表。
--   精选文章区域（可选）。
 -   分类筛选。
+-   发布时间倒序排列。
+-   标签入口。
+
+后续候选：
+
+-   精选文章区域。
 -   标签筛选。
--   关键词搜索（搜索功能上线后）。
--   发布时间排序。
+-   关键词搜索。
 -   分页或加载更多。
 
 文章卡片显示：
@@ -413,7 +440,7 @@ Blog 与专题文章的区别：
 
 ## 7.3 博客详情页
 
-包含：
+当前版本已实现：
 
 -   标题。
 -   摘要。
@@ -421,37 +448,44 @@ Blog 与专题文章的区别：
 -   分类与标签。
 -   阅读时间。
 -   正文。
--   自动目录。
--   阅读进度（可选）。
--   上一篇和下一篇。
--   相关文章。
+-   桌面与移动端自动目录。
+-   相关内容。
 -   返回博客列表入口。
+
+后续候选：
+
+-   阅读进度。
+-   上一篇和下一篇。
 
 ## 7.4 博客 Frontmatter
 
 ``` yaml
 ---
-title: "模型预测控制 MPC 入门"
-description: "理解 MPC 的基本原理与应用场景"
-pubDate: 2026-12-04
-updatedDate: 2026-12-04
+title: "一次机器人调试记录"
+description: "记录一次控制参数调试过程"
+pubDate: 2026-12-08
+updatedDate: 2026-12-08
 category: "control-theory"
 tags:
-  - MPC
-  - Control
-  - Robotics
+  - 调试
+  - 控制
 draft: false
-featured: true
+featured: false
+example: false
+readingTime: "6 分钟"
+related:
+  - article:impedance-control
 ---
 ```
 
 要求：
 
--   `draft: true` 的文章不进入正式网站、RSS 和首页推荐。
+-   `draft: true` 的文章不进入正式网站、RSS、标签、搜索和首页推荐。
 -   `featured: true` 可进入精选区域。
+-   `example: true` 用于演示占位内容，页面显示示例标识；正式内容应省略或设为 `false`。
 -   标签自动生成标签页链接。
 -   分类用于列表筛选和分类页面。
--   阅读时间根据正文长度估算，并在页面上保持一致。
+-   阅读时间由作者在 Frontmatter 中填写，页面统一显示 `readingTime`；未填写时显示“阅读时间待补充”。
 
 ## 7.5 验收标准
 
@@ -459,59 +493,105 @@ featured: true
 -   文章列表排序正确。
 -   草稿过滤正确。
 -   分类和标签链接正确。
--   文章目录和上一篇/下一篇正常。
+-   文章目录和返回入口正常。
 -   不存在空摘要或缺失标题的公开文章。
 
 # 8. Resources 技术资源导航需求
 
 ## 8.1 产品目标
 
-集中整理机器人、控制理论、强化学习、具身智能和仿真领域的高质量外部资源。
+集中整理机器人、控制理论、强化学习、具身智能和仿真领域的高质量外部学习资源。资源是外部入口条目，只记录“是什么、在哪里、适合什么主题”，不复制外部正文。
 
-## 8.2 资源分类
+## 8.2 资源模型与归纳方式
 
-与专题文章共用 `src/data/taxonomy.json` 中的分类注册表：
+资源采用“领域 + 形态 + 标签”的三层归纳：
 
--   共享领域分类：`robotics`、`control-theory`、`reinforcement-learning`、`embodied-ai`、`simulation`
--   资源专用分类：`courses`、`papers`、`tools`
+1.  **领域分类 `category`**：一级归类，与专题文章共用 `src/data/taxonomy.json` 中的 5 个共享领域分类：`robotics`、`control-theory`、`reinforcement-learning`、`embodied-ai`、`simulation`。新增资源统一使用这些领域分类。
+2.  **资源形态 `type`**：二级归类，表示资源是网站、课程、论文、工具、文档等，使用 §8.3 的固定词表。
+3.  **标签 `tags`**：三级归类，表示细分主题，例如 `MPC`、`MuJoCo`、`VLA`，建议每条资源 2–5 个。
 
-原 `Control` 已统一为 `control-theory`，避免与专题文章分类法分叉。新增分类必须先写入 taxonomy 注册表再使用；`category` 字段只存 taxonomy id。`scope` 的合法值为 `articles`、`resources`、`both`。
+辅助元信息包括 `language`、`isFree`、`official` 和 `featured`，用于帮助访客判断资源语言、获取方式和来源，不替代分类与标签。
 
-## 8.3 资源卡片字段
+`courses`、`papers`、`tools` 是 taxonomy 中的资源专用分类，当前保留但未用于资源数据。新增资源不要用它们替代 `type`，避免“分类”和“资源形态”重复表达；`category` 只存 taxonomy id。
 
-  字段          类型         必填   说明
-  ------------- ------------ ------ --------------------------
-  id            string       是     唯一标识
-  name          string       是     资源名称
-  description   string       是     简介
-  url           string       是     外部链接
-  category      string       是     taxonomy id，见 §8.2
-  tags          string\[\]   否     标签
-  type          string       是     网站、课程、论文、工具等
-  language      string       否     资源语言
-  isFree        boolean      否     是否免费
-  official      boolean      否     是否官方资源
-  featured      boolean      否     是否精选
+归纳规则：
 
-## 8.4 页面交互
+-   一个独立站点、仓库、课程主页或论文入口通常只建一条资源。
+-   同一站点的多个页面不拆成多条，除非它们是可独立推荐的资源。
+-   聚合型资源导航站可以作为一条资源，但 `description` 必须说明其收录范围。
+-   同一资源的镜像站、旧域名或重复入口应合并为一条。
+-   新增前先按 `id`、`name` 和 `url` 查重。
 
--   分类筛选。
--   标签筛选。
+## 8.3 资源形态 type 词表
+
+`type` 当前在 Schema 中为字符串，维护时统一使用以下词表，为后续类型筛选和枚举校验预留一致性：
+
+| type | 含义 | 示例 |
+|---|---|---|
+| `Website` | 综合网站、资源导航站、资料集合站 | 机器人学习资源导航 |
+| `Course` | 课程、教程、系列视频 | 公开课、视频课程 |
+| `Paper` | 论文、综述、研究资料 | VLA 综述 |
+| `Tool` | 工具、框架、仿真平台、开发库 | MuJoCo、Isaac Gym |
+| `Docs` | 官方文档、手册、API 参考 | 框架官方文档 |
+| `Video` | 单个视频或视频合集 | 会议报告、讲座 |
+| `Dataset` | 数据集、基准测试 | 机器人操作数据集 |
+| `Community` | 论坛、社区、问答 | 技术社区 |
+| `Book` | 书籍或书籍配套资源 | 机器人学教材 |
+
+## 8.4 资源字段
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `id` | string | 是 | 唯一标识，小写英文和连字符 |
+| `name` | string | 是 | 资源官方名称，不翻译品牌名 |
+| `description` | string | 是 | 1–2 句话说明资源是什么、覆盖什么 |
+| `url` | string | 是 | 外部地址；未核实时填空字符串 `""` |
+| `category` | string | 是 | 领域分类 ID，见 §8.2 |
+| `tags` | string[] | 否 | 2–5 个细分主题标签 |
+| `type` | string | 是 | 资源形态，见 §8.3 |
+| `language` | string | 否 | `中文`、`English` 或 `双语` |
+| `isFree` | boolean | 否 | 免费 `true`，付费 `false`，未确认可省略 |
+| `official` | boolean | 否 | 官方资源 `true`，第三方整理 `false` |
+| `featured` | boolean | 否 | 是否精选，建议全站不超过 6 个 |
+| `example` | boolean | 否 | 是否为占位示例；为 `true` 时不生成外链 |
+
+## 8.5 跳转规则
+
+| 位置 | 条件 | 页面表现 |
+|---|---|---|
+| 资源导航 `/resources/` | `url` 非空且 `example: false` | 显示“访问资源 ↗”，新窗口打开 |
+| 资源导航 `/resources/` | `url` 为空或 `example: true` | 不生成链接，显示“链接待核实，不提供访问入口” |
+| 专题详情 `/topics/[slug]/` | 资源已核实 | 资源标题可点击，新窗口打开 |
+| 专题详情 `/topics/[slug]/` | 资源未核实 | 只显示标题、简介和链接未核实提示 |
+| 项目详情 `/projects/[slug]/` | 填写了 `githubUrl` 或 `demoUrl` | 显示对应按钮，新窗口打开 |
+| 项目详情 `/projects/[slug]/` | 未填写链接 | 不显示空按钮 |
+
+所有外部链接使用 `target="_blank"` 和 `rel="noopener noreferrer"`。只使用正式地址，不使用短链接、跳转中间页、带跟踪参数的地址或虚构地址。示例资源即使填写了 URL 也不生成外链。
+
+## 8.6 页面交互
+
+当前版本已实现：
+
+-   按领域分类筛选。
+-   资源卡片显示名称、简介、类型、分类、语言、免费/官方状态。
+-   已核实资源新窗口打开外部链接。
+-   筛选无结果时显示空状态和清空筛选按钮。
+-   构建时校验 JSON 字段、分类、URL 格式以及 ID 唯一性。
+
+后续候选：
+
 -   资源类型筛选。
--   名称和简介搜索。
--   精选资源区域。
--   点击外部链接新窗口打开。
--   外部链接使用安全属性。
--   无结果时展示提示。
--   不允许空 URL 或格式错误 URL 进入正式数据。
+-   标签筛选。
+-   名称和简介关键词搜索。
+-   独立精选资源区域。
 
-## 8.5 数据示例
+## 8.7 数据示例
 
 ``` json
 {
   "id": "mujoco",
   "name": "MuJoCo",
-  "description": "物理仿真与机器人研究平台",
+  "description": "物理仿真与机器人研究平台，适合机器人控制与强化学习实验。",
   "url": "https://mujoco.org/",
   "category": "simulation",
   "tags": ["Physics", "Robotics", "Simulation"],
@@ -519,49 +599,63 @@ featured: true
   "language": "English",
   "isFree": true,
   "official": true,
-  "featured": true
+  "featured": true,
+  "example": false
 }
 ```
 
-## 8.6 验收标准
+## 8.8 链接巡检
+
+建议每季度至少巡检一次资源链接：
+
+-   检查 URL 是否正常访问，是否跳转到无关页面。
+-   检查域名是否仍为官方地址，是否被停放或出售。
+-   检查 `isFree`、`official` 和资源名称是否仍然准确。
+-   失效链接应更新为新地址；无法替代时删除该资源，不保留 404 链接。
+-   更新后在提交说明中记录巡检范围。
+
+## 8.9 验收标准
 
 -   资源通过 JSON 管理。
 -   新增有效 JSON 记录即可更新页面。
--   筛选组合结果正确。
--   外部链接可访问性应在发布前检查。
+-   资源使用 5 个领域分类和固定 `type` 词表，标签数量合理。
+-   分类筛选结果正确。
+-   未核实或示例资源不生成可点击外链。
+-   已核实资源在新窗口打开，并使用安全属性。
+-   外部链接可访问性在发布前检查。
 -   不显示虚构的免费状态或官方认证。
 
 # 9. Projects 项目作品集需求
 
 ## 9.1 产品目标
 
-展示个人开发、学习和实践项目，体现技术探索过程和可公开成果。
+展示自己开发、学习和实践的项目，优先展示已经开源到 GitHub 的作品，体现真实的技术探索过程和可公开成果。项目不用于展示单位内部项目、客户项目或未公开成果。
 
 ## 9.2 项目列表页
 
-每个项目卡片显示：
+当前版本每个项目卡片显示：
 
--   项目封面。
 -   项目名称。
--   简短介绍。
--   技术标签。
+-   一句话简介 `summary`。
 -   项目状态。
+-   技术标签。
+-   示例标识（`example: true` 时）。
 -   详情链接。
--   GitHub 链接（有真实地址时显示）。
+
+项目状态来自统一数据文件，不得虚构 GitHub 地址、在线演示、项目成果或完成状态。
 
 ## 9.3 项目详情页结构
 
-1.  项目背景。
-2.  项目目标。
-3.  功能介绍。
-4.  系统架构。
-5.  技术栈。
-6.  核心界面截图。
-7.  开发过程。
-8.  当前进度。
-9.  已知限制。
-10. GitHub 或演示地址（真实存在时）。
-11. 相关文档。
+当前版本详情页展示：
+
+1.  项目状态与技术标签。
+2.  项目名称。
+3.  一句话简介。
+4.  详细说明 `description`。
+5.  GitHub 或在线演示按钮（仅在填写有效地址时显示）。
+6.  返回项目列表入口。
+
+后续可将 `description` 扩展为分节内容：项目背景、目标、功能、技术栈、核心界面、开发过程、当前进度、已知限制和后续计划。当前版本应在 `description` 中用段落覆盖这些信息。
 
 ## 9.4 项目状态
 
@@ -579,41 +673,41 @@ featured: true
 
 ## 9.5 项目数据模型
 
-  字段          类型         必填   说明
-  ------------- ------------ ------ --------------
-  id            string       是     唯一标识
-  name          string       是     项目名称
-  slug          string       是     页面路径
-  summary       string       是     简介
-  description   string       否     详细说明
-  status        enum         是     项目状态
-  tags          string\[\]   否     技术标签
-  cover         string       否     封面图片
-  githubUrl     string       否     GitHub 地址
-  demoUrl       string       否     在线演示地址
-  featured      boolean      否     是否精选
-  startDate     date         否     开始时间
-  updatedDate   date         否     更新时间
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `id` | string | 是 | 唯一标识 |
+| `name` | string | 是 | 项目名称 |
+| `slug` | string | 是 | 详情路径，小写英文和连字符 |
+| `summary` | string | 是 | 一句话简介 |
+| `description` | string | 是 | 项目详细说明 |
+| `status` | enum | 是 | 项目状态，见 §9.4 |
+| `tags` | string[] | 否 | 技术标签 |
+| `featured` | boolean | 否 | 是否在首页精选，建议 3–4 个 |
+| `example` | boolean | 否 | 是否为示例项目 |
+| `githubUrl` | string | 否 | 公开 GitHub 仓库地址 |
+| `demoUrl` | string | 否 | 在线演示地址 |
 
-## 9.6 初始候选项目
+真实项目应填写 `githubUrl` 并将 `example` 设为 `false`。地址尚未确认时省略 `githubUrl` 或 `demoUrl`，不要填写空字符串或虚构地址；项目详情页只会为已填写的有效 URL 显示按钮。
 
-可以考虑展示以下真实规划或实践项目，但必须先核实各自当前状态和可公开内容：
+## 9.6 示例与真实项目
 
--   RoboDemo Studio。
--   ControlLens。
--   Star Reward House。
--   简账 Lite。
--   IMU Motion Recognition。
+当前仓库中的项目均为演示数据，`example: true`。正式项目替换时应：
 
-涉及主业康复机器人或企业内部技术的项目，必须经过保密审查，只展示可公开的通用信息，不披露内部结构、算法参数、代码、客户信息或未公开成果。
+-   使用真实项目名称和公开仓库地址。
+-   将 `example` 改为 `false` 或删除该字段。
+-   更新状态、标签和描述，确保与实际代码一致。
+-   如果项目尚未公开，先不要加入项目列表。
+-   涉及主业康复机器人或企业内部技术的项目，必须经过保密审查，只展示可公开的通用信息，不披露内部结构、算法参数、代码、客户信息或未公开成果。
 
 ## 9.7 验收标准
 
 -   项目数据与页面组件分离。
 -   新增项目数据即可生成卡片或详情页。
+-   项目 `id` 和 `slug` 唯一。
 -   状态展示正确。
 -   缺少 GitHub 或 Demo 地址时不显示空按钮。
--   图片不存在时有合理占位图。
+-   真实项目的 GitHub 链接可公开访问。
+-   不显示内部项目、客户资料或未公开成果。
 
 # 10. About 个人介绍需求
 
@@ -639,40 +733,55 @@ featured: true
 
 ## 11.1 内容管理原则
 
--   Blog 和专题文章使用 Markdown/MDX。
--   资源和项目使用 JSON。
--   个人资料、导航和分类注册表使用 JSON（`profile.json`、`navigation.json`、`taxonomy.json`）。
+-   专题文章和 Blog 使用 Markdown/MDX。
+-   专题编排使用 JSON（`src/data/topics.json`）。
+-   资源、项目、个人资料和分类注册表使用 JSON（`resources.json`、`projects.json`、`profile.json`、`taxonomy.json`）。
 -   页面组件只负责展示，不直接承载大量内容。
 -   所有内容通过 Schema 校验。
 -   分类、标签的显示名与 URL slug 统一由 §3.2 规则生成。
 -   草稿内容不得进入公开站点。
+-   内容放置规则：
+    1.  自己编写、属于可排序学习主题的正文 → 专题文章，并在 `topics.json` 中引用。
+    2.  自己编写、暂时无法归入专题的独立正文 → Blog。
+    3.  外部学习网站、课程、论文、工具等 → Resources，只记录链接与元信息。
+    4.  自己开发并公开在 GitHub 的项目 → Projects。
+-   同一内容只放一处，不在 Blog 与专题文章中重复发布。
+-   文章发布后保持文件名稳定；确需改名或迁移时，保留旧地址迁移页。
 
 ## 11.2 内容目录建议
 
 ``` text
 src/
+├── content.config.ts
 ├── content/
-│   ├── config.ts
 │   ├── articles/
+│   │   ├── Images/
 │   │   └── control-theory-article.md
 │   └── blog/
+│       ├── Images/
 │       └── independent-post.md
 ├── data/
 │   ├── profile.json
 │   ├── projects.json
 │   ├── resources.json
-│   ├── navigation.json
+│   ├── topics.json
 │   └── taxonomy.json
+└── utils/
+    ├── base.ts
+    ├── related-content.ts
+    ├── slug.ts
+    └── topics.ts
 ```
 
 示例文件名仅说明组织方式，实际内容由用户确认。
 
 ## 11.3 图片管理
 
--   网站图片放在 `public/images/` 或 Astro 管理的 assets 目录。
+-   文章配图优先与内容放在一起：`src/content/articles/Images/` 或 `src/content/blog/Images/`，Markdown 中使用相对路径引用，例如 `![说明](./Images/example.png)`，由 Astro 在构建时优化。
+-   不需要随内容构建优化的静态图片可放在 `public/images/`，引用时包含 `/RoboExplore/` 前缀。
 -   图片按模块或内容主题分目录。
 -   优先使用 WebP/AVIF 等现代格式。
--   设置合理尺寸，避免上传超大原图。
+-   设置合理尺寸，避免上传超大原图；大图提交前应压缩。
 -   每张内容图片应填写有意义的 alt 文本。
 -   不在 Git 仓库中存储大型视频、数据集或不必要的 PDF。
 -   使用图片前确认版权和公开授权。
@@ -808,50 +917,52 @@ src/
 ``` text
 robo-explore/
 ├── public/
-│   ├── images/
-│   ├── icons/
-│   └── favicon.svg
+│   ├── favicon.ico
+│   ├── favicon.svg
+│   └── robots.txt
 ├── src/
-│   ├── assets/
 │   ├── components/
-│   │   ├── common/
-│   │   ├── home/
-│   │   ├── topics/
-│   │   ├── blog/
-│   │   ├── resources/
-│   │   └── projects/
+│   │   └── LegacyRedirect.astro
 │   ├── content/
-│   │   ├── config.ts
 │   │   ├── articles/
+│   │   │   └── Images/
 │   │   └── blog/
+│   │       └── Images/
 │   ├── data/
 │   │   ├── profile.json
 │   │   ├── projects.json
 │   │   ├── resources.json
-│   │   ├── navigation.json
+│   │   ├── topics.json
 │   │   └── taxonomy.json
 │   ├── layouts/
-│   │   ├── MainLayout.astro
-│   │   ├── BlogLayout.astro
-│   │   └── ArticleLayout.astro
+│   │   └── MainLayout.astro
 │   ├── pages/
 │   │   ├── index.astro
 │   │   ├── about.astro
 │   │   ├── articles/
 │   │   ├── topics/
 │   │   ├── blog/
+│   │   ├── knowledge/        # 旧地址迁移页
 │   │   ├── resources/
 │   │   ├── projects/
 │   │   ├── tags/
+│   │   ├── rss.xml.ts
+│   │   ├── sitemap.xml.ts
 │   │   └── 404.astro
 │   ├── styles/
 │   │   └── global.css
-│   └── utils/
-│       └── slug.ts
+│   ├── utils/
+│   │   ├── base.ts
+│   │   ├── related-content.ts
+│   │   ├── slug.ts
+│   │   └── topics.ts
+│   └── content.config.ts
 ├── docs/
-│   ├── DEVELOPMENT.md
 │   ├── CONTENT_GUIDE.md
-│   └── DEPLOYMENT.md
+│   └── specs/
+│       ├── RoboExplore-DESIGN.md
+│       ├── RoboExplore-PRD-v1.0.md
+│       └── RoboExplore-UI设计稿.html
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml
@@ -1138,8 +1249,8 @@ Phase 4 实施记录（2026-12-06）：
 
 -   选择并迁移公开专题文章和独立 Blog。
 -   建立初始专题及章节结构。
--   整理资源导航。
--   完善项目介绍。
+-   按“领域 + 形态 + 标签”整理资源导航，核实资源链接、免费状态和官方状态。
+-   完善项目介绍，优先补充公开 GitHub 仓库地址。
 -   完成个人介绍。
 -   检查版权、隐私和技术保密风险。
 -   发布正式版本。
@@ -1177,18 +1288,26 @@ Phase 4 实施记录（2026-12-06）：
 -   [ ] TOC 锚点跳转正常。
 -   [ ] 代码高亮正常。
 -   [ ] 数学公式正常。
--   [ ] 资源筛选正常。
+-   [ ] 资源分类筛选正常。
+-   [ ] 已核实资源新窗口打开外部链接，未核实资源不生成链接。
+-   [ ] 专题引用的文章和资源均有效，无重复引用。
 -   [ ] 项目列表和详情正常。
+-   [ ] 项目 GitHub 按钮仅在填写有效地址时显示。
 -   [ ] 标签关联正常。
 -   [ ] 搜索功能（V1.1）通过 §4.4 中文词集验收。
 -   [ ] 404 页面正常。
--   [ ] RSS（上线后）正常。
+-   [ ] RSS 正常。
 
 ## 17.2 内容测试
 
 -   [ ] 页面标题和摘要完整。
+-   [ ] 内容放置正确：专题文章、Blog、资源、项目没有混用或重复发布。
+-   [ ] 专题文章已加入 `topics.json`，且引用 ID 正确。
+-   [ ] 资源使用领域分类和固定 `type` 词表，标签数量合理。
+-   [ ] 资源链接已核实，未核实资源不生成外链。
 -   [ ] 没有虚构项目状态。
 -   [ ] 没有虚构外部链接。
+-   [ ] 真实项目提供可公开访问的 GitHub 地址。
 -   [ ] 图片有 alt。
 -   [ ] 外部链接格式正确。
 -   [ ] 没有私人笔记或内部资料。
@@ -1232,10 +1351,10 @@ npm run preview
 
 ## 18.2 文档
 
--   `README.md`：项目介绍和快速启动。
--   `DEVELOPMENT.md`：本地开发说明。
--   `CONTENT_GUIDE.md`：Blog、专题文章、专题编排、项目和资源维护规范。
--   `DEPLOYMENT.md`：GitHub Pages 部署说明。
+-   `README.md`：项目介绍、内容模型和快速启动。
+-   `CONTENT_GUIDE.md`：专题、专题文章、Blog、资源整理、项目和图片维护规范。
+-   `RoboExplore-PRD-v1.0.md`：产品范围、内容边界和验收要求。
+-   `RoboExplore-DESIGN.md`：视觉 Token 和 UI 规范。
 
 ## 18.3 部署结果
 

@@ -16,8 +16,7 @@
       {
         "title": "状态估计",
         "items": [
-          { "type": "article", "id": "state-estimation" },
-          { "type": "article", "id": "知乎卡尔曼滤波" }
+          { "type": "article", "id": "state-estimation" }
         ]
       },
       {
@@ -30,10 +29,65 @@
       {
         "title": "扩展资料与资源",
         "items": [
-          { "type": "article", "id": "控制理论学习资料汇总" },
           { "type": "resource", "id": "control-theory-notes" }
         ]
       }
     ]
+  },
+
+  {
+    "id": "robot-motion-control",
+    "title": "机器人运动控制",
+    "description": "围绕阻抗控制、仿真实践与运动学参考资料，整理机器人运动控制的学习路径。",
+    "draft": false,
+    "example": true,
+    "sections": [
+      {
+        "title": "阻抗控制",
+        "items": [
+          { "type": "article", "id": "impedance-control" },
+          { "type": "article", "id": "impedance-stiffness-adjustment" }
+        ]
+      },
+      {
+        "title": "仿真实践",
+        "items": [
+          { "type": "resource", "id": "mujoco" }
+        ]
+      },
+      {
+        "title": "参考资源",
+        "items": [
+          { "type": "resource", "id": "robotics-kinematics" }
+        ]
+      }
+    ]
+  },
+
+  {
+    "id": "robot-simulation-platform",
+    "title": "机器人仿真平台",
+    "description": "围绕机器人仿真实践，整理机器人仿真平台的学习路径。",
+    "draft": false,
+    "example": false,
+    "sections": [
+      {
+        "title": "Mujoco教程",
+        "items": [
+          { "type": "article", "id": "01-mujoco入门与环境搭建" },
+          { "type": "article", "id": "02-mjcf模型构建"},
+          { "type": "article", "id": "03-加载机械臂"},
+          { "type": "article", "id": "04-机器人正运动学"},
+          { "type": "article", "id": "05-机器人逆运动学"},
+          { "type": "article", "id": "06-机器人动力学与控制"},
+          { "type": "article", "id": "07-机器人轨迹规划"},
+          { "type": "article", "id": "08-碰撞检测与接触仿真"},
+          { "type": "article", "id": "09-夹爪集成与自主抓取"},
+          { "type": "article", "id": "10-强化学习环境配置"},
+          { "type": "article", "id": "11-ppo强化学习实战"}
+        ]
+      }
+    ]
   }
+
 ]

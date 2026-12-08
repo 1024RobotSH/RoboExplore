@@ -5,25 +5,27 @@ import { slugify } from '../../utils/slug';
 import { getCollection, render } from 'astro:content';
 import { resolveRelatedContent } from '../../utils/related-content';
 import { getTopicsForArticle, resolvePublishedTopics } from '../../utils/topics';
+import { numberHeadings } from '../../utils/headings';
 
 export async function getStaticPaths() {
   const [blogPosts, articles] = await Promise.all([
     getCollection('blog', ({ data }) => !data.draft),
     getCollection('articles', ({ data }) => !data.draft),
   ]);
-  await resolvePublishedTopics();
+  const publishedTopics = await resolvePublishedTopics();
   return articles.map((entry) => ({
     params: { slug: entry.id },
     props: {
       entry,
       related: resolveRelatedContent(entry.data.related, blogPosts, articles),
-      topics: getTopicsForArticle(entry.id),
+      topics: getTopicsForArticle(entry.id, publishedTopics),
     },
   }));
 }
 
 const { entry, related, topics } = Astro.props;
 const { Content, headings } = await render(entry);
+const tocHeadings = numberHeadings(headings);
 const pubDate = entry.data.pubDate.toLocaleDateString('zh-CN');
 const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
 ---
@@ -33,7 +35,25 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
       <aside class="knowledge-side">
         <p class="caption" style="color:var(--accent)">所属专题</p>
         <div class="small" style="display:grid;gap:16px;margin-top:16px">
-          {topics.map((topic) => <a href={withBase(`/topics/${topic.id}/`)}>{topic.title}</a>)}
+          {topics.map((topic) => (
+            <div class="topic-side-group">
+              <a class="topic-side-title" href={withBase(`/topics/${topic.id}/`)}>{topic.title}</a>
+              {topic.articles.length > 0 && (
+                <ul class="topic-article-list">
+                  {topic.articles.map((article) => (
+                    <li>
+                      <a
+                        href={withBase(article.href)}
+                        aria-current={article.current ? 'page' : undefined}
+                      >
+                        {article.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
           <a href={withBase('/topics/')}>全部专题</a>
         </div>
       </aside>
@@ -46,12 +66,12 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
         <h1 class="page-title" style="font-size:48px;margin-top:16px">{entry.data.title}</h1>
         <p class="caption" style="margin-top:16px">{pubDate} · {entry.data.readingTime ?? '阅读时间待补充'}{updatedDate ? ` · 更新于 ${updatedDate}` : ''}</p>
         {entry.data.example && <p class="caption"><span class="badge">演示条目，非正式内容</span></p>}
-        {headings.some((heading) => heading.depth > 1) && (
+        {tocHeadings.length > 0 && (
           <details class="article-toc-mobile">
             <summary>本页目录</summary>
             <ul>
-              {headings.filter((heading) => heading.depth > 1).map((heading) => (
-                <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+              {tocHeadings.map((heading) => (
+                <li><a href={`#${heading.slug}`}>{heading.number} {heading.text}</a></li>
               ))}
             </ul>
           </details>
@@ -74,8 +94,8 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
       <aside class="knowledge-toc">
         <p class="caption" style="color:var(--accent)">本页目录</p>
         <div class="small" style="display:grid;gap:16px;margin-top:16px">
-          {headings.filter((heading) => heading.depth > 1).map((heading) => (
-            <a href={`#${heading.slug}`}>{heading.text}</a>
+          {tocHeadings.map((heading) => (
+            <a href={`#${heading.slug}`}>{heading.number} {heading.text}</a>
           ))}
         </div>
       </aside>

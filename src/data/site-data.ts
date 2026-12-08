@@ -67,6 +67,7 @@ const profileSchema = z.object({
     platform: z.string().min(1),
     label: z.string().min(1),
     url: externalUrlSchema.nullable(),
+    qrImage: z.string().startsWith('/').nullable().optional(),
   })),
 });
 
