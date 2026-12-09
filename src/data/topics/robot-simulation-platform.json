@@ -5,42 +5,23 @@
   "description": "围绕机器人仿真实践，整理机器人仿真平台的学习路径。",
   "draft": false,
   "example": false,
-  "sections": [
+  "children": [
     {
-      "id": "mujoco-basics",
-      "title": "MuJoCo 基础",
-      "description": "环境搭建、MJCF 模型与机械臂加载。",
+      "id": "mujoco-simulation",
+      "title": "MuJoCo 仿真",
+      "description": "围绕 MuJoCo 仿真，整理从环境搭建、模型构建到控制与强化学习的系列文章。",
+      "draft": false,
+      "example": false,
       "items": [
         { "type": "article", "id": "01-mujoco入门与环境搭建" },
         { "type": "article", "id": "02-mjcf模型构建" },
-        { "type": "article", "id": "03-加载机械臂" }
-      ]
-    },
-    {
-      "id": "kinematics-dynamics",
-      "title": "运动学与动力学",
-      "description": "正运动学、逆运动学、动力学与控制。",
-      "items": [
+        { "type": "article", "id": "03-加载机械臂" },
         { "type": "article", "id": "04-机器人正运动学" },
         { "type": "article", "id": "05-机器人逆运动学" },
-        { "type": "article", "id": "06-机器人动力学与控制" }
-      ]
-    },
-    {
-      "id": "motion-grasping",
-      "title": "轨迹、碰撞与抓取",
-      "description": "轨迹规划、碰撞检测、夹爪集成与自主抓取。",
-      "items": [
+        { "type": "article", "id": "06-机器人动力学与控制" },
         { "type": "article", "id": "07-机器人轨迹规划" },
         { "type": "article", "id": "08-碰撞检测与接触仿真" },
-        { "type": "article", "id": "09-夹爪集成与自主抓取" }
-      ]
-    },
-    {
-      "id": "reinforcement-learning",
-      "title": "强化学习实战",
-      "description": "强化学习环境配置与 PPO 算法训练。",
-      "items": [
+        { "type": "article", "id": "09-夹爪集成与自主抓取" },
         { "type": "article", "id": "10-强化学习环境配置" },
         { "type": "article", "id": "11-ppo强化学习实战" }
       ]

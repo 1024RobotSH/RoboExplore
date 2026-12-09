@@ -85,15 +85,28 @@ const topicSectionSchema = z.object({
   items: z.array(topicItemSchema).min(1),
 });
 
-const topicSchema = z.object({
+const topicBaseSchema = z.object({
   id: slugSchema,
-  order: z.number().int().nonnegative(),
   title: z.string().min(1),
   description: z.string().min(1),
   draft: z.boolean().default(false),
   example: z.boolean().default(false),
-  sections: z.array(topicSectionSchema).min(1),
 });
+
+const childTopicSchema = topicBaseSchema.extend({
+  items: z.array(topicItemSchema).min(1),
+}).strict();
+
+const topicSchema = z.union([
+  topicBaseSchema.extend({
+    order: z.number().int().nonnegative(),
+    sections: z.array(topicSectionSchema).min(1),
+  }).strict(),
+  topicBaseSchema.extend({
+    order: z.number().int().nonnegative(),
+    children: z.array(childTopicSchema).min(1),
+  }).strict(),
+]);
 
 function assertUniqueBy<T>(items: T[], key: (item: T) => string, label: string): T[] {
   const seen = new Set<string>();
@@ -117,7 +130,20 @@ const parsedTopics = topicSchema.array().parse(topicData)
   .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 assertUniqueBy(parsedTopics, (topic) => topic.id, 'topic id');
 assertUniqueBy(parsedTopics, (topic) => String(topic.order), 'topic order');
-export const topics = parsedTopics.map((topic) => {
-  assertUniqueBy(topic.sections, (section) => section.id, `section id in topic "${topic.id}"`);
+const validatedTopics = parsedTopics.map((topic) => {
+  if ('sections' in topic) {
+    assertUniqueBy(topic.sections, (section) => section.id, `section id in topic "${topic.id}"`);
+  }
+  if ('children' in topic && !topic.draft && !topic.children.some((child) => !child.draft)) {
+    throw new Error(`Published topic collection "${topic.id}" must contain a published child topic.`);
+  }
   return topic;
 });
+assertUniqueBy(
+  validatedTopics.flatMap((topic) => 'children' in topic
+    ? [topic.id, ...topic.children.map((child) => child.id)]
+    : [topic.id]),
+  (id) => id,
+  'topic id',
+);
+export const topics = validatedTopics;

@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { projects } from '../data/site-data';
 import { withBase } from '../utils/base';
 import { slugify } from '../utils/slug';
-import { resolvePublishedTopics } from '../utils/topics';
+import { getPublishedTopicPages, resolvePublishedTopics } from '../utils/topics';
 
 const staticPages = [
   '/',
@@ -45,7 +45,7 @@ export const GET: APIRoute = async ({ site }) => {
       lastmod: entry.data.updatedDate,
     })),
     ...projects.map((project) => ({ path: `/projects/${project.slug}/` })),
-    ...publishedTopics.map((topic) => ({ path: `/topics/${topic.id}/` })),
+    ...getPublishedTopicPages(publishedTopics).map(({ topic }) => ({ path: `/topics/${topic.id}/` })),
     ...blogCategories.map((category) => ({ path: `/blog/category/${category}/` })),
     ...blogTags.map((tag) => ({ path: `/tags/${encodeURIComponent(tag)}/` })),
   ];

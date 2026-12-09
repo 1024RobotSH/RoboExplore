@@ -1,6 +1,6 @@
 # RoboExplore 内容维护指南
 
-**适用版本：** V1.4（专题文件化与章节导航修订）\
+**适用版本：** V1.5（专题合集与直接内容列表修订）\
 **最后更新：** 2026-12-09\
 **维护范围：** `src/content/` 下的 Markdown、`src/data/` 下的 JSON、页面文案、图片和外部链接。
 
@@ -20,7 +20,7 @@ RoboExplore 的内容分为四类，边界如下：
 
 | 类型 | 定义 | 存放位置 | 页面 |
 |---|---|---|---|
-| 专题 Topics | 学习路径的编排层，由多个章节组成，每章可放多篇专题文章和资源 | `src/data/topics/<topic-id>.json` | `/topics/`、`/topics/[slug]/` |
+| 专题 Topics | 学习路径的编排层；普通专题由章节组成，合集可包含一层子专题 | `src/data/topics/<topic-id>.json` | `/topics/`、`/topics/[slug]/` |
 | 专题文章 Articles | 归属于某个学习主题的知识点正文 | `src/content/articles/` | `/articles/[slug]/` |
 | Blog | 暂时无法归入专题的独立文章、经验分享和零散记录 | `src/content/blog/` | `/blog/`、`/blog/[slug]/` |
 | 资源 Resources | 外部学习资源条目，只记录链接、分类和元信息，不复制正文 | `src/data/resources.json` | `/resources/` |
@@ -44,7 +44,7 @@ RoboExplore 的内容分为四类，边界如下：
 2. 内容是否为自己的代码项目或作品？
    - 是 → 放 Projects。
 3. 正文是否属于一个可以排序、可以持续扩展的学习主题？
-   - 是 → 放专题文章，并在对应的 `src/data/topics/<topic-id>.json` 中加入专题章节。
+   - 是 → 放专题文章，并在对应的 `src/data/topics/<topic-id>.json` 中加入普通专题的目标章节，或合集目标子专题的 `items`。
 4. 正文是否暂时无法归入专题？
    - 是 → 放 Blog。
 
@@ -141,27 +141,30 @@ src/styles/global.css
 
 ### 5.1 数据结构
 
-专题数据按“一专题一文件”维护：
+专题数据按“一顶层专题/合集一文件”维护：
 
 ```text
 src/data/topics/
+├── blogger-sharing.json
 ├── control-theory-learning.json
 ├── robot-motion-control.json
 └── robot-simulation-platform.json
 ```
 
-新增专题时直接创建新的 JSON 文件，不需要修改其他专题。构建时会自动读取 `src/data/topics/*.json`。
+新增顶层专题时直接创建新的 JSON 文件；新增子专题时编辑父合集的 `children`。构建时会自动读取 `src/data/topics/*.json`。
 
-每个专题包含：
+每个顶层专题或合集包含：
 
-- `id`：专题唯一标识，使用小写英文 slug，同时作为 `/topics/<id>/` 的路径。
-- `order`：专题在列表中的排序，必须全局唯一。
-- `title`：专题标题。
-- `description`：专题简介。
+- `id`：节点唯一标识，使用小写英文 slug，同时作为 `/topics/<id>/` 的路径；父子节点 ID 均全局唯一。
+- `order`：顶层节点在列表中的排序，必须全局唯一；子专题不设置 `order`。
+- `title`：专题、合集或子专题标题。
+- `description`：节点简介。
 - `draft`：草稿状态。
-- `example`：是否为示例专题。
-- `sections`：章节数组，至少一个章节。
-- 每个章节包含 `id`、`title`、可选的 `description` 和有序的 `items`。
+- `example`：是否为示例内容。
+- 普通专题使用 `sections`：章节数组，至少一个章节。
+- 合集使用 `children`：子专题数组，至少一个子专题；每个子专题直接通过 `items` 维护有序文章和资源，不再设置章节。
+- 同一节点不能同时拥有 `sections` 和 `children`；子专题只能包含 `items`，不能包含 `sections` 或 `children`。
+- 普通专题的每个章节包含 `id`、`title`、可选的 `description` 和有序的 `items`。
 - `items` 中每一项的 `type` 只能是 `article` 或 `resource`，`id` 对应 Astro 生成的文章 ID（由文件名归一化，通常为小写）或资源 ID。
 
 示例：
@@ -196,27 +199,51 @@ src/data/topics/
 }
 ```
 
+合集示例（文章和资源直接放在子专题的 `items` 中）：
+
+```json
+{
+  "id": "robot-simulation-platform",
+  "order": 3,
+  "title": "机器人仿真平台",
+  "description": "机器人仿真平台的学习路径",
+  "children": [
+    {
+      "id": "mujoco-simulation",
+      "title": "MuJoCo 仿真",
+      "description": "MuJoCo 学习路径",
+      "items": [
+        { "type": "article", "id": "01-mujoco入门与环境搭建" }
+      ]
+    }
+  ]
+}
+```
+
+合集和子专题使用扁平 URL：`/topics/robot-simulation-platform/` 展示子专题入口，`/topics/mujoco-simulation/` 直接展示有序文章和资源列表，不提供章节目录。
+
 ### 5.2 新增专题步骤
 
 1. 先准备好专题文章，文章放在 `src/content/articles/`，并确认能够单独生成 `/articles/<id>/` 页面。
 2. 确认需要引用的资源已经存在于 `src/data/resources.json`。
-3. 在 `src/data/topics/` 下新建 `<topic-id>.json`。
-4. 设置全局唯一的 `id` 和 `order`，按章节填写 `id`、`title`、`description` 和 `items`。
+3. 判断归属层级：新增顶层普通专题时新建 `<topic-id>.json`；新增子专题时编辑父合集文件，在 `children` 中追加子专题；已有子专题新增文章时只更新它的 `items`。
+4. 顶层节点设置全局唯一的 `id` 和 `order`；子专题设置全局唯一的 `id`，不设置 `order`，直接在 `items` 中按顺序引用文章或资源；普通专题仍按章节填写 `id`、`title`、`description` 和 `items`。
 5. 运行 `npm run check` 和 `npm run build`。
-6. 打开 `/topics/` 和 `/topics/<id>/`，检查章节卡片、锚点、文章链接和资源链接。
+6. 打开 `/topics/`、父合集和目标子专题页面，检查子专题卡片、直接内容列表、文章链接、资源链接和文章页归属导航；普通专题还要检查章节卡片与锚点。
 
 ### 5.3 排序与公开规则
 
-- 专题列表顺序由 `order` 决定，`order` 必须全局唯一。
-- `sections` 的数组顺序就是页面章节顺序。
-- 每个章节内 `items` 的数组顺序就是条目顺序。
-- 章节 `id` 在专题内必须唯一，用于专题页锚点和文章侧边栏分组。
-- 专题文章的 `order` 字段只是参考值，不参与专题排序；专题顺序以专题文件的 `order` 为准。
-- `draft: true` 的专题不会出现在专题列表、文章回链和 Sitemap 中。
-- 公开专题只能引用已发布（`draft: false`）的专题文章。
-- 引用的文章或资源不存在、文章未发布、同一专题内重复引用、专题 ID/排序/章节 ID 重复，都会导致构建报错。
+- 顶层专题列表顺序由 `order` 决定，`order` 必须全局唯一。
+- `children` 的数组顺序就是父合集页面的子专题顺序。
+- 子专题的 `items` 数组顺序就是页面文章和资源顺序。
+- 普通专题的 `sections` 数组顺序就是页面章节顺序，每个章节内 `items` 的数组顺序就是条目顺序。
+- 普通专题的章节 `id` 在专题内必须唯一，用于专题页锚点和文章侧边栏分组。
+- 专题文章的 `order` 字段只是参考值，不参与专题排序；顶层专题顺序以专题文件的 `order` 为准。
+- `draft: true` 的顶层节点不会出现在专题列表、文章回链和 Sitemap 中；草稿子专题不会生成页面，父合集仍只展示公开子专题。
+- 公开合集必须至少包含一个公开子专题；公开叶子专题只能引用已发布（`draft: false`）的专题文章。
+- 引用的文章或资源不存在、文章未发布、同一叶子专题内重复引用、节点 ID/顶层排序/普通专题章节 ID 重复，都会导致构建报错。
 - `example: true` 的专题会显示示例标识。
-- 专题最多保持“专题 → 章节 → 文章/资源”两层，不再嵌套子专题；内容过多时用章节分组和分页解决。
+- 普通专题保持“专题 → 章节 → 文章/资源”；合集统一为“合集 → 子专题 → 文章/资源”。子专题直接列出有序内容，不按基础、进阶等再次划分章节，也不能继续嵌套。
 
 ### 5.4 专题引用资源
 
@@ -292,8 +319,8 @@ related:
 ### 6.3 正文能力
 
 - 支持 Markdown 和 MDX（`.md` / `.mdx`）。
-- 支持代码高亮、行内公式 `$...$` 和独立公式块 `$$...$$`。
-- 标题会自动生成桌面目录和移动端折叠目录。
+- 支持代码高亮、行内公式 `$...$` 和独立公式块 `$$...$$`；普通美元价格写成 `\$42.99`，避免被误解析为公式。
+- 标题会自动生成桌面目录和移动端折叠目录，并按 `h2`–`h6` 层级自动编号；不要在标题文字前再写 `1.1`、`Step1:` 等手工编号。
 - 正文图片建议放在 `src/content/articles/Images/`，使用相对路径引用，见 §12。
 - `related` 只能引用已发布的 Blog 或专题文章，无效引用会导致构建报错。
 
@@ -302,7 +329,7 @@ related:
 1. 在 `src/content/articles/` 新建 `<slug>.md`。
 2. 填写 Frontmatter，确认 `category` 是有效分类 ID，`draft` 为 `false`。
 3. 编写正文，检查标题层级、公式、代码和图片。
-4. 在 `src/data/topics/<topic-id>.json` 的目标专题章节中加入 `{ "type": "article", "id": "<slug>" }`。
+4. 普通专题在目标章节的 `items` 中加入 `{ "type": "article", "id": "<slug>" }`；合集则在目标子专题的 `items` 中加入，不再划分子章节。
 5. 运行 `npm run check` 和 `npm run build`。
 6. 检查 `/articles/<slug>/`、所属专题页和标签页。
 
@@ -987,9 +1014,9 @@ RSS 只包含 Blog。专题文章不会进入 RSS；如果内容适合 RSS，请
 
 | 要新增的内容 | 需要修改的文件 | 关键步骤 |
 |---|---|---|
-| 专题文章 | `src/content/articles/<slug>.md`、`src/data/topics/<topic-id>.json` | 写文章 → 加入专题章节 → check/build |
+| 专题文章 | `src/content/articles/<slug>.md`、`src/data/topics/<topic-id>.json` | 写文章 → 加入目标章节或子专题的 items → check/build |
 | Blog | `src/content/blog/<slug>.md` | 写文章 → 填写 Frontmatter → check/build |
-| 专题 | `src/data/topics/<topic-id>.json` | 新建专题文件 → 设置唯一 order → 检查章节顺序 |
+| 专题 | `src/data/topics/<topic-id>.json` | 新建专题文件 → 设置唯一 order → 检查 sections/children/items 层级与顺序 |
 | 资源 | `src/data/resources.json` | 查重 → 核实 URL → 填分类/type/标签 → check/build |
 | 项目 | `src/data/projects.json` | 确认 GitHub 公开 → 填项目数据 → check/build |
 | 分类 | `src/data/taxonomy.json` | 追加分类 → 更新引用内容 → check/build |

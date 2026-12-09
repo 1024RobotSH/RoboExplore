@@ -28,6 +28,7 @@ const { Content, headings } = await render(entry);
 const tocHeadings = numberHeadings(headings);
 const pubDate = entry.data.pubDate.toLocaleDateString('zh-CN');
 const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
+const primaryTopic = topics[0];
 ---
 <MainLayout title={entry.data.title} active="Topics" description={entry.data.description} pagefindType="专题文章">
   <div class="container">
@@ -37,7 +38,24 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
         <div class="small" style="display:grid;gap:16px;margin-top:16px">
           {topics.map((topic) => (
             <div class="topic-side-group">
+              {topic.parent && (
+                <a class="small" href={withBase(`/topics/${topic.parent.id}/`)}>{topic.parent.title}</a>
+              )}
               <a class="topic-side-title" href={withBase(`/topics/${topic.id}/`)}>{topic.title}</a>
+              {topic.items.length > 0 && (
+                <ul class="topic-article-list">
+                  {topic.items.map((article) => (
+                    <li>
+                      <a
+                        href={withBase(article.href)}
+                        aria-current={article.current ? 'page' : undefined}
+                      >
+                        {article.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {topic.sections.length > 0 && (
                 <div class="topic-side-sections">
                   {topic.sections.map((section) => (
@@ -68,6 +86,19 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
         </div>
       </aside>
       <article class="article-card">
+        {primaryTopic && (
+          <nav class="caption" aria-label="面包屑" style="margin-bottom:24px">
+            <a href={withBase('/topics/')}>专题合集</a>
+            {primaryTopic.parent && (
+              <>
+                <span aria-hidden="true"> / </span>
+                <a href={withBase(`/topics/${primaryTopic.parent.id}/`)}>{primaryTopic.parent.title}</a>
+              </>
+            )}
+            <span aria-hidden="true"> / </span>
+            <a href={withBase(`/topics/${primaryTopic.id}/`)}>{primaryTopic.title}</a>
+          </nav>
+        )}
         <div class="card-tags" style="margin-top:0">
           {entry.data.tags.map((tag) => (
             <a class="tag" href={withBase(`/tags/${encodeURIComponent(slugify(tag))}/`)}>{tag}</a>

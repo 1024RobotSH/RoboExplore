@@ -1,0 +1,21 @@
+{
+  "id": "blogger-sharing",
+  "order": 4,
+  "title": "博主分享",
+  "description": "整理国内外机器人博主的学习路线、工程经验与优质资源。",
+  "draft": false,
+  "example": false,
+  "children": [
+    {
+      "id": "international-bloggers",
+      "title": "国外博主",
+      "description": "分享国外机器人博主的学习路线、工程实践与原文资源。",
+      "draft": false,
+      "example": false,
+      "items": [
+        { "type": "article", "id": "如何在-6-个月内成为机器人工程师" },
+        { "type": "article", "id": "how-to-become-a-robotics-engineer-in-6-months-原文资源汇总final" }
+      ]
+    }
+  ]
+}

@@ -1,85 +1,141 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { withBase } from '../../utils/base';
-import { resolvePublishedTopics, type ResolvedTopic, type TopicItem } from '../../utils/topics';
+import {
+  getPublishedTopicPages,
+  resolvePublishedTopics,
+  type ResolvedTopic,
+  type TopicItem,
+} from '../../utils/topics';
 
 export async function getStaticPaths() {
   const publishedTopics = await resolvePublishedTopics();
-  return publishedTopics.map((topic) => ({
+  return getPublishedTopicPages(publishedTopics).map(({ topic, parent }) => ({
     params: { slug: topic.id },
-    props: { topic },
+    props: { topic, parent },
   }));
 }
 
-const { topic } = Astro.props as { topic: ResolvedTopic };
+const { topic, parent } = Astro.props as {
+  topic: ResolvedTopic;
+  parent?: { id: string; title: string };
+};
 const itemLabels: Record<TopicItem['type'], string> = {
   article: '专题文章',
   resource: '参考资源',
 };
+const contentSections = 'sections' in topic
+  ? topic.sections
+  : 'items' in topic
+    ? [{ id: 'content', title: '', description: undefined, items: topic.items }]
+    : [];
 ---
 <MainLayout title={topic.title} active="Topics" description={topic.description}>
   <div class="container">
     <nav class="caption" aria-label="面包屑">
       <a href={withBase('/topics/')}>专题合集</a>
+      {parent && (
+        <>
+          <span aria-hidden="true"> / </span>
+          <a href={withBase(`/topics/${parent.id}/`)}>{parent.title}</a>
+        </>
+      )}
       <span aria-hidden="true"> / </span>
       <span aria-current="page">{topic.title}</span>
     </nav>
     <header style="margin-top:20px">
       <div class="card-meta">
-        <span class="caption">{topic.sections.length} 个章节</span>
+        <span class="caption">
+          {'children' in topic
+            ? `${topic.children.length} 个子专题`
+            : 'sections' in topic
+              ? `${topic.sections.length} 个章节`
+              : `${topic.items.length} 篇文章`}
+        </span>
         {topic.example && <span class="badge">示例专题</span>}
       </div>
       <h1 class="page-title" style="margin-top:12px">{topic.title}</h1>
       <p class="lead" style="margin-top:12px">{topic.description}</p>
     </header>
-    <nav class="topic-section-cards grid2" aria-label="章节目录">
-      {topic.sections.map((section, index) => (
-        <a class="card topic-section-card" href={`#${section.id}`}>
-          <div class="card-meta">
-            <span class="caption">第 {index + 1} 章</span>
-            <span class="caption">{section.items.length} 项</span>
-          </div>
-          <h2 class="card-title" style="margin-top:12px;font-size:24px">{section.title}</h2>
-          {section.description && <p class="small">{section.description}</p>}
-          <span class="small" style="display:inline-block;margin-top:12px;color:var(--accent)">进入章节 →</span>
-        </a>
-      ))}
-    </nav>
-    {topic.sections.map((section, index) => (
-      <section class="section" id={section.id} aria-labelledby={`topic-section-${section.id}`}>
-        <div class="section-head">
-          <div>
-            <span class="caption">第 {index + 1} 章</span>
-            <h2 id={`topic-section-${section.id}`} style="margin-top:6px">{section.title}</h2>
-            {section.description && <p class="small" style="margin-top:8px">{section.description}</p>}
-          </div>
-          <span class="caption">{section.items.length} 项</span>
-        </div>
-        <div class="grid2">
-          {section.items.map((item, itemIndex) => (
-            <article class="card">
-              <div class="card-meta">
-                <span class="tag">{itemLabels[item.type]}</span>
-                <span class="caption">第 {itemIndex + 1} 项</span>
+    {'children' in topic ? (
+      <nav class="topic-section-cards grid2" aria-label="子专题目录">
+        {topic.children.map((child) => (
+          <a class="card topic-section-card" href={withBase(`/topics/${child.id}/`)}>
+            <div class="card-meta">
+              <span class="caption">子专题</span>
+              <span class="caption">{child.items.length} 项内容</span>
+            </div>
+            <h2 class="card-title" style="margin-top:12px;font-size:24px">{child.title}</h2>
+            <p class="small">{child.description}</p>
+            <span class="small" style="display:inline-block;margin-top:12px;color:var(--accent)">进入子专题 →</span>
+          </a>
+        ))}
+      </nav>
+    ) : (
+      <>
+        {'sections' in topic && (
+          <nav class="topic-section-cards grid2" aria-label="章节目录">
+            {topic.sections.map((section, index) => (
+              <a class="card topic-section-card" href={`#${section.id}`}>
+                <div class="card-meta">
+                  <span class="caption">第 {index + 1} 章</span>
+                  <span class="caption">{section.items.length} 项</span>
+                </div>
+                <h2 class="card-title" style="margin-top:12px;font-size:24px">{section.title}</h2>
+                {section.description && <p class="small">{section.description}</p>}
+                <span class="small" style="display:inline-block;margin-top:12px;color:var(--accent)">进入章节 →</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        {contentSections.map((section, sectionIndex) => (
+          <section
+            class="section"
+            id={section.title ? section.id : undefined}
+            aria-label={section.title ? undefined : '专题内容'}
+            aria-labelledby={section.title ? `topic-section-${section.id}` : undefined}
+          >
+            {section.title && (
+              <div class="section-head">
+                <div>
+                  <span class="caption">第 {sectionIndex + 1} 章</span>
+                  <h2 id={`topic-section-${section.id}`} style="margin-top:6px">{section.title}</h2>
+                  {section.description && <p class="small" style="margin-top:8px">{section.description}</p>}
+                </div>
+                <span class="caption">{section.items.length} 项</span>
               </div>
-              <h3 style="margin-top:16px">
-                {item.href
-                  ? <a class="topic-item-link" href={withBase(item.href)}>{item.title}</a>
-                  : item.externalUrl
-                    ? <a class="topic-item-link" href={item.externalUrl} target="_blank" rel="noopener noreferrer">{item.title} ↗</a>
-                    : item.title}
-              </h3>
-              <p class="small">{item.description}</p>
-              {item.example && <span class="badge" style="margin-top:12px">示例内容</span>}
-              {!item.href && !item.externalUrl && (
-                <p class="caption" style="margin-top:12px">资源链接尚未核实，暂不提供访问入口。</p>
-              )}
-              {item.href && <a class="small" style="display:inline-block;margin-top:12px;color:var(--accent)" href={withBase(item.href)}>阅读内容 →</a>}
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
-    <div class="section"><a class="button secondary" href={withBase('/topics/')}>返回专题列表</a></div>
+            )}
+            <div class="grid2">
+              {section.items.map((item, itemIndex) => (
+                <article class="card">
+                  <div class="card-meta">
+                    <span class="tag">{itemLabels[item.type]}</span>
+                    <span class="caption">第 {itemIndex + 1} 项</span>
+                  </div>
+                  <h3 style="margin-top:16px">
+                    {item.href
+                      ? <a class="topic-item-link" href={withBase(item.href)}>{item.title}</a>
+                      : item.externalUrl
+                        ? <a class="topic-item-link" href={item.externalUrl} target="_blank" rel="noopener noreferrer">{item.title} ↗</a>
+                        : item.title}
+                  </h3>
+                  <p class="small">{item.description}</p>
+                  {item.example && <span class="badge" style="margin-top:12px">示例内容</span>}
+                  {!item.href && !item.externalUrl && (
+                    <p class="caption" style="margin-top:12px">资源链接尚未核实，暂不提供访问入口。</p>
+                  )}
+                  {item.href && <a class="small" style="display:inline-block;margin-top:12px;color:var(--accent)" href={withBase(item.href)}>阅读内容 →</a>}
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </>
+    )}
+    <div class="section">
+      <a class="button secondary" href={withBase(parent ? `/topics/${parent.id}/` : '/topics/')}>
+        {parent ? `返回${parent.title}` : '返回专题列表'}
+      </a>
+    </div>
   </div>
 </MainLayout>
