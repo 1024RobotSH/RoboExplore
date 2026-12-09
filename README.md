@@ -46,7 +46,7 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 如果已经明确归属，可以直接指定：
 
 ```text
-这篇加入 robot-simulation-platform 专题的 Mujoco教程 章节。
+这篇加入 robot-simulation-platform 专题的 MuJoCo 基础 章节。
 ```
 
 ### 工作流程
@@ -55,7 +55,7 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 2. 判断放入 Blog 还是专题文章。
 3. 复制到目标目录（不修改源文件），按规范命名并补全 Frontmatter，正文内容保持原样。
 4. 只修复格式：标题、表格、列表、图片路径、代码、公式和链接；删除文末签名块。
-5. 必要时更新 `topics.json`。
+5. 必要时更新 `src/data/topics/` 下对应的专题文件。
 6. 运行 `npm run check` 和 `npm run build`。
 7. 报告文件位置、专题归属、格式修复项、保留的原文问题和新页面访问路径。
 
@@ -71,7 +71,7 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 
 - 固定的深色框架与浅色内容区混合主题。
 - 首页、专题、博客、资源导航、项目作品集、个人介绍和 404 页面。
-- 专题合集可按章节组织多篇专题文章与资源。
+- 专题合集按章节组织多篇专题文章与资源，专题页提供章节卡片，文章侧边栏按章节折叠。
 - 博客分类、跨内容标签聚合和项目详情动态路由。
 - 响应式桌面、平板和移动端布局。
 - 移动端导航、资源领域分类筛选和站外链接示例弹窗。
@@ -88,7 +88,7 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 
 | 类型 | 用途 | 存放位置 | 页面 |
 | --- | --- | --- | --- |
-| 专题 Topics | 学习路径编排层，按章节组织文章和资源 | `src/data/topics.json` | `/topics/` |
+| 专题 Topics | 学习路径编排层，按章节组织文章和资源 | `src/data/topics/<topic-id>.json` | `/topics/` |
 | 专题文章 Articles | 归属某个学习主题的知识点正文 | `src/content/articles/` | `/articles/[slug]/` |
 | Blog | 暂时无法归入专题的独立文章 | `src/content/blog/` | `/blog/` |
 | 资源 Resources | 外部学习资源入口，记录链接与元信息 | `src/data/resources.json` | `/resources/` |
@@ -96,11 +96,53 @@ PRD 定义产品范围、功能和验收要求；UI 设计文档规定唯一视�
 
 放置规则：
 
-1. 自己编写、属于可排序学习主题的正文 → 专题文章，并在 `topics.json` 中引用。
+1. 自己编写、属于可排序学习主题的正文 → 专题文章，并在对应的 `src/data/topics/<topic-id>.json` 中引用。
 2. 自己编写、暂时无法归入专题的独立正文 → Blog。
 3. 外部学习网站、课程、论文、工具等 → Resources，不复制正文。
 4. 自己开发并公开在 GitHub 的项目 → Projects。
 5. 同一内容只放一处，不在 Blog 和专题文章中重复发布。
+
+### 专题文件结构
+
+每个专题维护为一个独立 JSON 文件：
+
+```text
+src/data/topics/
+├── control-theory-learning.json
+├── robot-motion-control.json
+└── robot-simulation-platform.json
+```
+
+新增专题时直接创建新的 JSON 文件，不需要修改其他专题：
+
+```json
+{
+  "id": "robot-motion-control",
+  "order": 2,
+  "title": "机器人运动控制",
+  "description": "专题简介",
+  "draft": false,
+  "example": false,
+  "sections": [
+    {
+      "id": "impedance-control",
+      "title": "阻抗控制",
+      "description": "章节说明",
+      "items": [
+        { "type": "article", "id": "impedance-control" }
+      ]
+    }
+  ]
+}
+```
+
+规则：
+
+- `id` 和 `order` 全局唯一，`order` 决定专题列表顺序。
+- 每个章节必须有唯一的 `id`，用于专题页锚点和文章侧边栏分组。
+- 章节顺序和条目顺序由数组顺序决定。
+- 专题最多保持“专题 → 章节 → 文章/资源”两层，不再嵌套子专题。
+- 引用不存在的文章或资源、专题内重复引用、章节 ID 重复都会在构建时报错。
 
 ## 文章之间的引用
 
@@ -305,7 +347,8 @@ npm run preview
 │   ├── content/
 │   │   ├── articles/             # 专题文章 Markdown，配图放在 articles/Images/
 │   │   └── blog/                 # Blog Markdown，配图放在 blog/Images/
-│   ├── data/                     # 分类、项目、资源和个人资料 JSON
+│   ├── data/                     # 分类、专题、项目、资源和个人资料 JSON
+│   │   └── topics/               # 一专题一文件，按 order 排序
 │   ├── layouts/                  # 页面公共布局
 │   ├── pages/                    # 首页和各路由页面
 │   ├── styles/global.css         # 全局 Design Tokens 和页面样式
@@ -317,7 +360,7 @@ npm run preview
 主要数据文件：
 
 - `src/data/taxonomy.json`：专题文章与资源共用的分类注册表。
-- `src/data/topics.json`：专题章节顺序及专题文章、资源引用。
+- `src/data/topics/*.json`：每个专题一个文件，维护专题元数据、章节和文章/资源引用。
 - `src/data/projects.json`：个人项目作品集数据。
 - `src/data/resources.json`：外部学习资源导航数据。
 - `src/data/profile.json`：个人公开资料。
@@ -383,9 +426,9 @@ https://1024RobotSH.github.io/RoboExplore/
 
 | 要新增的内容 | 修改位置 | 关键步骤 |
 | --- | --- | --- |
-| 专题文章 | `src/content/articles/<slug>.md`、`src/data/topics.json` | 写文章 → 加入专题章节 → `npm run check` / `build` |
+| 专题文章 | `src/content/articles/<slug>.md`、`src/data/topics/<topic-id>.json` | 写文章 → 加入专题章节 → `npm run check` / `build` |
 | Blog | `src/content/blog/<slug>.md` | 写文章 → 填写 Frontmatter → 检查 / 构建 |
-| 专题 | `src/data/topics.json` | 准备文章和资源 → 追加专题 → 检查章节顺序 |
+| 专题 | `src/data/topics/<topic-id>.json` | 新建专题文件 → 设置唯一 `order` → 检查章节顺序 |
 | 资源 | `src/data/resources.json` | 查重 → 核实 URL → 填领域、形态和标签 |
 | 项目 | `src/data/projects.json` | 确认 GitHub 公开 → 填项目数据 → 检查 / 构建 |
 | 分类 | `src/data/taxonomy.json` | 追加分类 → 更新引用内容 → 检查 / 构建 |
@@ -458,3 +501,87 @@ simulation
 专题文章对应 `/articles/<slug>/`。旧 `/knowledge/` 地址以及迁入专题的旧 Blog 地址保留静态迁移页并自动跳转。新增文件后运行 `npm run check` 和 `npm run build`；`draft: true` 的内容不会生成公开详情页或进入专题。
 
 完整的字段说明、资源整理、链接巡检、图片放置和迁移流程见 [内容维护指南](./docs/CONTENT_GUIDE.md)。
+
+## 后续规划（待开发）
+
+阶段一“专题文件化与章节导航”已实现：一专题一 JSON、章节 `id`/`description`、专题页章节卡片、文章侧边栏按章节折叠。
+
+以下阶段二、阶段三为待开发规划，不阻塞当前版本发布。
+
+### 阶段二：文章归属与规模化维护（待开发）
+
+**启动条件**
+
+- 专题文章超过 30 篇，或单个专题超过 15 篇。
+- 出现两名以上维护者，或专题文件频繁冲突。
+- 文章 ID、章节引用错误成为高频问题。
+
+**目标**
+
+- 新增文章不再修改中心专题文件。
+- 降低文章 ID、章节 ID 和排序的维护成本。
+- 保持现有 `/articles/<id>/` URL 与 Sitemap 稳定。
+- 支持一篇文章归属多个专题，不复制正文。
+
+**开发措施**
+
+1. 在文章 Frontmatter 中声明归属：
+
+   ```yaml
+   topics:
+     - id: robot-simulation-platform
+       section: mujoco-basics
+       order: 1
+   ```
+
+2. 专题文件保留专题元数据、章节定义和资源引用；文章类 `items` 改为可选并逐步废弃。
+3. 构建先进入“双读兼容”过渡期：同时读取专题文件 `items` 和文章 `topics`，重复声明直接报错；迁移完成后移除文章类 `items`。
+4. 增加校验：专题存在、章节存在、专题内文章不重复、章节内 `order` 不重复；未归属专题的文章输出报告但不阻断构建。
+5. 保持现有文章 URL；如调整文章目录，必须提供旧地址跳转映射。
+6. 提供一次性迁移清单或脚本，把现有专题文件中的文章引用迁移到文章 Frontmatter。
+
+**验收标准**
+
+- 新增文章只需创建 Markdown 并填写 Frontmatter。
+- 专题页、侧边栏、Sitemap 和 RSS 行为与当前一致。
+- 文章 ID、章节和排序错误在构建阶段报错。
+- 现有文章 URL 不变，旧链接可访问。
+
+### 阶段三：内容发现与治理（待开发）
+
+**启动条件**
+
+- 专题文章超过 100 篇，或专题超过 10 个。
+- 读者反馈难以找到历史文章。
+- 需要按标签、分类、专题组合筛选。
+- 需要定期检查外链、图片和孤立内容。
+
+**目标**
+
+- 提升大量内容下的发现效率。
+- 把内容质量检查从人工抽查转为 CI 检查。
+- 降低失效链接、孤立文章和重复内容的维护成本。
+
+**开发措施**
+
+1. 新增文章索引页 `/articles/`，支持按专题、分类、标签和内容类型筛选，并提供分页或“加载更多”。
+2. 专题页章节内容过多时增加分页、折叠或“查看全部”，避免单页过长。
+3. Pagefind 增加专题和内容类型过滤器；搜索结果展示所属专题与章节，并支持跳转到章节锚点。
+4. 增加内容健康检查 CI：站内/站外链接、图片尺寸与 `alt`、孤立文章、重复引用和失效章节。
+5. 增加基于共享专题、章节和标签的自动相关推荐，保留 `related` 人工覆盖。
+6. 为文章增加可选生命周期字段，例如 `status` 和 `lastReviewed`，用于内容巡检和过期提醒。
+7. 构建后输出内容统计报告，包括专题/章节文章数、更新时间和孤立内容。
+
+**验收标准**
+
+- 读者可通过筛选和搜索在三次点击内找到目标文章。
+- 文章索引页和专题页在移动端无横向溢出。
+- CI 能发现失效链接、孤立文章、重复引用和缺失图片说明。
+- 自动推荐结果可被 `related` 覆盖。
+
+**不做什么**
+
+- 不引入无限层级子专题。
+- 不引入需要逐条维护的复杂 CMS。
+- 不自动生成未经审核的摘要或推荐文案。
+- 不为筛选复制文章正文。

@@ -3,7 +3,9 @@ import taxonomyData from './taxonomy.json';
 import resourceData from './resources.json';
 import projectData from './projects.json';
 import profileData from './profile.json';
-import topicData from './topics.json';
+
+const topicModules = import.meta.glob('./topics/*.json', { eager: true });
+const topicData = Object.values(topicModules).map((module) => (module as { default: unknown }).default);
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const externalUrlSchema = z.url().refine(
@@ -76,16 +78,21 @@ const topicItemSchema = z.object({
   id: z.string().min(1),
 });
 
+const topicSectionSchema = z.object({
+  id: slugSchema,
+  title: z.string().min(1),
+  description: z.string().min(1).optional(),
+  items: z.array(topicItemSchema).min(1),
+});
+
 const topicSchema = z.object({
   id: slugSchema,
+  order: z.number().int().nonnegative(),
   title: z.string().min(1),
   description: z.string().min(1),
   draft: z.boolean().default(false),
   example: z.boolean().default(false),
-  sections: z.array(z.object({
-    title: z.string().min(1),
-    items: z.array(topicItemSchema).min(1),
-  })).min(1),
+  sections: z.array(topicSectionSchema).min(1),
 });
 
 function assertUniqueBy<T>(items: T[], key: (item: T) => string, label: string): T[] {
@@ -106,5 +113,11 @@ export const projects = assertUniqueBy(
   'project slug',
 );
 export const profile = profileSchema.parse(profileData);
-const parsedTopics = topicSchema.array().parse(topicData);
-export const topics = assertUniqueBy(parsedTopics, (topic) => topic.id, 'topic id');
+const parsedTopics = topicSchema.array().parse(topicData)
+  .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+assertUniqueBy(parsedTopics, (topic) => topic.id, 'topic id');
+assertUniqueBy(parsedTopics, (topic) => String(topic.order), 'topic order');
+export const topics = parsedTopics.map((topic) => {
+  assertUniqueBy(topic.sections, (section) => section.id, `section id in topic "${topic.id}"`);
+  return topic;
+});

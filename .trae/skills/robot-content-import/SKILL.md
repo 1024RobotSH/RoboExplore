@@ -31,7 +31,7 @@ description: 导入 Markdown 文章到 RoboExplore，判断归入 blog 或专题
 
 - 源文件全文和它的图片、附件位置。
 - `src/content/blog/` 与 `src/content/articles/` 现有文件名。
-- `src/data/topics.json` 现有专题和引用。
+- `src/data/topics/*.json` 现有专题、章节和引用。
 - `src/data/taxonomy.json` 可用分类。
 - `src/data/resources.json` 可用资源。
 - `docs/CONTENT_GUIDE.md` 中与本次内容类型相关的章节。
@@ -49,7 +49,7 @@ description: 导入 Markdown 文章到 RoboExplore，判断归入 blog 或专题
 
 专题文章必须能回答“它属于哪条学习路径的哪一章”。如果只是资料堆叠，放 Blog 更合适。无法判断归属时，默认放 Blog，并向用户说明理由；不要擅自把独立文章塞进不相关专题。
 
-Blog 不能被 `topics.json` 引用。若文章需要进入专题，必须放在 `src/content/articles/`。
+Blog 不能被专题文件引用。若文章需要进入专题，必须放在 `src/content/articles/`。
 
 ### 3. 文件名与文章 ID
 
@@ -57,7 +57,7 @@ Blog 不能被 `topics.json` 引用。若文章需要进入专题，必须放在
 - 文件名就是文章 ID，也是 URL 的一部分。
 - 只使用小写英文、数字、短横线和中文，不要空格、大写英文、下划线。
 - 推荐格式：`01-mujoco入门与环境搭建.md`、`05-机器人逆运动学.md`。
-- Astro 会把 ID 中的英文转成小写、空格转成短横线；`topics.json` 必须引用归一化后的 ID。
+- Astro 会把 ID 中的英文转成小写、空格转成短横线；专题文件必须引用归一化后的 ID。
 - 重命名已发布文章时，同步更新所有专题引用、相关文章引用和旧地址跳转。
 
 ### 4. 修复 Frontmatter
@@ -182,25 +182,30 @@ related:
 
 ### 6. 加入专题
 
-在 `src/data/topics.json` 中追加或修改专题：
+在 `src/data/topics/` 下按“一专题一文件”维护，文件名为 `<topic-id>.json`：
 
 ```json
 {
   "id": "robot-motion-control",
+  "order": 2,
   "title": "机器人运动控制",
   "description": "专题简介",
   "draft": false,
   "example": false,
   "sections": [
     {
+      "id": "basics",
       "title": "基础知识",
+      "description": "入门概念与基础文章",
       "items": [
         { "type": "article", "id": "01-robotics-basics" },
         { "type": "article", "id": "02-forward-kinematics" }
       ]
     },
     {
+      "id": "reference-resources",
       "title": "参考资源",
+      "description": "外部课程与文档",
       "items": [
         { "type": "resource", "id": "robotics-kinematics" }
       ]
@@ -208,6 +213,13 @@ related:
   ]
 }
 ```
+
+规则：
+
+- `id` 和 `order` 全局唯一，`order` 决定专题列表顺序。
+- 章节 `id` 在专题内唯一，用于专题页锚点和侧边栏分组。
+- 目录最多保持“专题 → 章节 → 文章/资源”两层，不再嵌套子专题。
+- 构建会校验缺失文章、未发布文章、缺失资源、专题内重复引用、专题 ID/order 重复和章节 ID 重复。
 
 规则：
 

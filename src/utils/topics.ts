@@ -17,9 +17,28 @@ export type TopicItem = {
 
 export type ResolvedTopic = Omit<(typeof topics)[number], 'sections'> & {
   sections: {
+    id: string;
     title: string;
+    description?: string;
     items: TopicItem[];
   }[];
+};
+
+export type ArticleTopicSection = {
+  id: string;
+  title: string;
+  description?: string;
+  items: {
+    title: string;
+    href: string;
+    current: boolean;
+  }[];
+};
+
+export type ArticleTopic = {
+  id: string;
+  title: string;
+  sections: ArticleTopicSection[];
 };
 
 function resolveContentItem(
@@ -69,7 +88,7 @@ export async function resolvePublishedTopics(): Promise<ResolvedTopic[]> {
   }));
 }
 
-export function getTopicsForArticle(articleId: string, publishedTopics: ResolvedTopic[]) {
+export function getTopicsForArticle(articleId: string, publishedTopics: ResolvedTopic[]): ArticleTopic[] {
   const currentHref = `/articles/${articleId}/`;
 
   return publishedTopics
@@ -79,15 +98,21 @@ export function getTopicsForArticle(articleId: string, publishedTopics: Resolved
     .map((topic) => ({
       id: topic.id,
       title: topic.title,
-      articles: topic.sections
-        .flatMap((section) => section.items)
-        .filter((item): item is TopicItem & { href: string } => (
-          item.type === 'article' && Boolean(item.href)
-        ))
-        .map((item) => ({
-          title: item.title,
-          href: item.href,
-          current: item.href === currentHref,
-        })),
+      sections: topic.sections
+        .map((section) => ({
+          id: section.id,
+          title: section.title,
+          description: section.description,
+          items: section.items
+            .filter((item): item is TopicItem & { href: string } => (
+              item.type === 'article' && Boolean(item.href)
+            ))
+            .map((item) => ({
+              title: item.title,
+              href: item.href,
+              current: item.href === currentHref,
+            })),
+        }))
+        .filter((section) => section.items.length > 0),
     }));
 }

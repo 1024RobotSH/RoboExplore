@@ -38,19 +38,29 @@ const updatedDate = entry.data.updatedDate?.toLocaleDateString('zh-CN');
           {topics.map((topic) => (
             <div class="topic-side-group">
               <a class="topic-side-title" href={withBase(`/topics/${topic.id}/`)}>{topic.title}</a>
-              {topic.articles.length > 0 && (
-                <ul class="topic-article-list">
-                  {topic.articles.map((article) => (
-                    <li>
-                      <a
-                        href={withBase(article.href)}
-                        aria-current={article.current ? 'page' : undefined}
-                      >
-                        {article.title}
-                      </a>
-                    </li>
+              {topic.sections.length > 0 && (
+                <div class="topic-side-sections">
+                  {topic.sections.map((section) => (
+                    <details class="topic-side-section" open={section.items.some((item) => item.current)}>
+                      <summary>
+                        <span>{section.title}</span>
+                        <span class="caption">{section.items.length}</span>
+                      </summary>
+                      <ul class="topic-article-list">
+                        {section.items.map((article) => (
+                          <li>
+                            <a
+                              href={withBase(article.href)}
+                              aria-current={article.current ? 'page' : undefined}
+                            >
+                              {article.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   ))}
-                </ul>
+                </div>
               )}
             </div>
           ))}

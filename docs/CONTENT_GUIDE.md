@@ -1,7 +1,7 @@
 # RoboExplore 内容维护指南
 
-**适用版本：** V1.3（专题 + 独立 Blog + 资源 + 项目）\
-**最后更新：** 2026-12-08\
+**适用版本：** V1.4（专题文件化与章节导航修订）\
+**最后更新：** 2026-12-09\
 **维护范围：** `src/content/` 下的 Markdown、`src/data/` 下的 JSON、页面文案、图片和外部链接。
 
 本文档回答三个问题：
@@ -20,7 +20,7 @@ RoboExplore 的内容分为四类，边界如下：
 
 | 类型 | 定义 | 存放位置 | 页面 |
 |---|---|---|---|
-| 专题 Topics | 学习路径的编排层，由多个章节组成，每章可放多篇专题文章和资源 | `src/data/topics.json` | `/topics/`、`/topics/[slug]/` |
+| 专题 Topics | 学习路径的编排层，由多个章节组成，每章可放多篇专题文章和资源 | `src/data/topics/<topic-id>.json` | `/topics/`、`/topics/[slug]/` |
 | 专题文章 Articles | 归属于某个学习主题的知识点正文 | `src/content/articles/` | `/articles/[slug]/` |
 | Blog | 暂时无法归入专题的独立文章、经验分享和零散记录 | `src/content/blog/` | `/blog/`、`/blog/[slug]/` |
 | 资源 Resources | 外部学习资源条目，只记录链接、分类和元信息，不复制正文 | `src/data/resources.json` | `/resources/` |
@@ -44,7 +44,7 @@ RoboExplore 的内容分为四类，边界如下：
 2. 内容是否为自己的代码项目或作品？
    - 是 → 放 Projects。
 3. 正文是否属于一个可以排序、可以持续扩展的学习主题？
-   - 是 → 放专题文章，并在 `topics.json` 中加入对应专题章节。
+   - 是 → 放专题文章，并在对应的 `src/data/topics/<topic-id>.json` 中加入专题章节。
 4. 正文是否暂时无法归入专题？
    - 是 → 放 Blog。
 
@@ -141,21 +141,27 @@ src/styles/global.css
 
 ### 5.1 数据结构
 
-专题数据统一维护在：
+专题数据按“一专题一文件”维护：
 
 ```text
-src/data/topics.json
+src/data/topics/
+├── control-theory-learning.json
+├── robot-motion-control.json
+└── robot-simulation-platform.json
 ```
+
+新增专题时直接创建新的 JSON 文件，不需要修改其他专题。构建时会自动读取 `src/data/topics/*.json`。
 
 每个专题包含：
 
 - `id`：专题唯一标识，使用小写英文 slug，同时作为 `/topics/<id>/` 的路径。
+- `order`：专题在列表中的排序，必须全局唯一。
 - `title`：专题标题。
 - `description`：专题简介。
 - `draft`：草稿状态。
 - `example`：是否为示例专题。
 - `sections`：章节数组，至少一个章节。
-- 每个章节包含 `title` 和有序的 `items`。
+- 每个章节包含 `id`、`title`、可选的 `description` 和有序的 `items`。
 - `items` 中每一项的 `type` 只能是 `article` 或 `resource`，`id` 对应 Astro 生成的文章 ID（由文件名归一化，通常为小写）或资源 ID。
 
 示例：
@@ -163,20 +169,25 @@ src/data/topics.json
 ```json
 {
   "id": "robot-motion-control",
+  "order": 2,
   "title": "机器人运动控制",
   "description": "从基础知识到实践资料的专题路径",
   "draft": false,
   "example": false,
   "sections": [
     {
+      "id": "basics",
       "title": "基础知识",
+      "description": "入门概念与基础文章",
       "items": [
         { "type": "article", "id": "your-article-slug" },
         { "type": "article", "id": "another-article-slug" }
       ]
     },
     {
+      "id": "reference-resources",
       "title": "参考资源",
+      "description": "外部课程与文档",
       "items": [
         { "type": "resource", "id": "your-resource-id" }
       ]
@@ -189,20 +200,23 @@ src/data/topics.json
 
 1. 先准备好专题文章，文章放在 `src/content/articles/`，并确认能够单独生成 `/articles/<id>/` 页面。
 2. 确认需要引用的资源已经存在于 `src/data/resources.json`。
-3. 在 `src/data/topics.json` 中追加专题对象。
-4. 按阅读顺序填写 `sections`，再按章节内顺序填写 `items`。
+3. 在 `src/data/topics/` 下新建 `<topic-id>.json`。
+4. 设置全局唯一的 `id` 和 `order`，按章节填写 `id`、`title`、`description` 和 `items`。
 5. 运行 `npm run check` 和 `npm run build`。
-6. 打开 `/topics/` 和 `/topics/<id>/`，检查章节顺序、文章链接和资源链接。
+6. 打开 `/topics/` 和 `/topics/<id>/`，检查章节卡片、锚点、文章链接和资源链接。
 
 ### 5.3 排序与公开规则
 
+- 专题列表顺序由 `order` 决定，`order` 必须全局唯一。
 - `sections` 的数组顺序就是页面章节顺序。
 - 每个章节内 `items` 的数组顺序就是条目顺序。
-- 专题文章的 `order` 字段只是参考值，不参与专题排序；专题顺序以 `topics.json` 为准。
+- 章节 `id` 在专题内必须唯一，用于专题页锚点和文章侧边栏分组。
+- 专题文章的 `order` 字段只是参考值，不参与专题排序；专题顺序以专题文件的 `order` 为准。
 - `draft: true` 的专题不会出现在专题列表、文章回链和 Sitemap 中。
 - 公开专题只能引用已发布（`draft: false`）的专题文章。
-- 引用的文章或资源不存在、文章未发布、同一专题内重复引用，都会导致构建报错。
+- 引用的文章或资源不存在、文章未发布、同一专题内重复引用、专题 ID/排序/章节 ID 重复，都会导致构建报错。
 - `example: true` 的专题会显示示例标识。
+- 专题最多保持“专题 → 章节 → 文章/资源”两层，不再嵌套子专题；内容过多时用章节分组和分页解决。
 
 ### 5.4 专题引用资源
 
@@ -231,7 +245,7 @@ src/content/articles/Day01-Mujoco安装.md
 → 地址：/RoboExplore/articles/day01-mujoco安装/
 ```
 
-因此 `topics.json` 中的 `id` 必须填写归一化后的 ID，而不是磁盘文件名本身。建议文件名直接使用小写英文和中文组合，例如 `day01-mujoco安装.md`，减少大小写不一致。已经发布的内容不要随意改文件名，否则旧链接会失效；确需修改时按 §6.5 处理。
+因此专题文件中引用的文章 `id` 必须填写归一化后的 ID，而不是磁盘文件名本身。建议文件名直接使用小写英文和中文组合，例如 `day01-mujoco安装.md`，减少大小写不一致。已经发布的内容不要随意改文件名，否则旧链接会失效；确需修改时按 §6.5 处理。
 
 ### 6.2 Frontmatter 字段
 
@@ -288,7 +302,7 @@ related:
 1. 在 `src/content/articles/` 新建 `<slug>.md`。
 2. 填写 Frontmatter，确认 `category` 是有效分类 ID，`draft` 为 `false`。
 3. 编写正文，检查标题层级、公式、代码和图片。
-4. 在 `src/data/topics.json` 的目标专题章节中加入 `{ "type": "article", "id": "<slug>" }`。
+4. 在 `src/data/topics/<topic-id>.json` 的目标专题章节中加入 `{ "type": "article", "id": "<slug>" }`。
 5. 运行 `npm run check` 和 `npm run build`。
 6. 检查 `/articles/<slug>/`、所属专题页和标签页。
 
@@ -299,7 +313,7 @@ related:
 发布后的文章 URL 应保持稳定。确需重命名、迁移或把 Blog 提升为专题文章时：
 
 1. 移动或重命名 Markdown 文件。
-2. 同步修改 `src/data/topics.json`、其他文章的 `related` 引用和相关链接。
+2. 同步修改 `src/data/topics/*.json`、其他文章的 `related` 引用和相关链接。
 3. 为旧地址添加静态迁移页：
    - 旧 Blog 地址：在 `src/pages/blog/[slug].astro` 的 `migratedBlogPosts` 数组中追加旧 slug、标题和新的 `redirectTo`。
    - 旧 Knowledge 地址：在 `src/pages/knowledge/[slug].astro` 的 `legacyKnowledgeSlugs` 数组中追加旧 slug。
@@ -326,7 +340,7 @@ Blog 与专题文章的差异：
 
 | 对比项 | Blog | 专题文章 |
 |---|---|---|
-| 是否进入专题阅读路径 | 否 | 是，需在 `topics.json` 引用 |
+| 是否进入专题阅读路径 | 否 | 是，需在专题文件引用 |
 | 页面地址 | `/blog/<slug>/` | `/articles/<slug>/` |
 | RSS | 进入 RSS | 不进入 RSS |
 | 标签聚合 | 参与 | 参与 |
@@ -376,7 +390,7 @@ related:
 ### 7.4 从 Blog 迁移到专题文章
 
 1. 把 Markdown 文件从 `src/content/blog/` 移到 `src/content/articles/`。
-2. 在 `src/data/topics.json` 中加入文章引用。
+2. 在 `src/data/topics/<topic-id>.json` 中加入文章引用。
 3. 修改其他内容的 `related` 引用（如 `blog:old-slug` 改为 `article:new-slug`）。
 4. 在 `src/pages/blog/[slug].astro` 的 `migratedBlogPosts` 中加入旧地址跳转。
 5. 运行构建，检查旧 Blog 地址和新专题文章地址。
@@ -575,7 +589,7 @@ src/data/resources.json
 5. 核对 `language`、`isFree`、`official` 是否准确。
 6. 只有高价值且稳定的资源才设置 `featured: true`。
 7. 运行 `npm run check` 和 `npm run build`。
-8. 打开 `/resources/` 检查卡片、筛选和跳转；如需在专题中引用，再更新 `topics.json`。
+8. 打开 `/resources/` 检查卡片、筛选和跳转；如需在专题中引用，再更新对应的专题文件。
 
 ### 9.7 大量资源如何归纳整理
 
@@ -826,7 +840,7 @@ Astro 页面中引用：
 - [ ] 标题和摘要完整。
 - [ ] 没有拼写或格式错误。
 - [ ] `category` 是 taxonomy 中注册的有效 ID。
-- [ ] 专题文章已加入 `topics.json`，且引用 ID 与文件名一致。
+- [ ] 专题文章已加入对应的专题文件，且引用 ID 与文件名一致。
 - [ ] 同一专题内没有重复引用。
 - [ ] 草稿状态正确；`draft: true` 的内容不会进入公开页面。
 - [ ] 示例内容已标注 `example: true`；真实内容已移除示例标记。
@@ -914,14 +928,14 @@ https://1024robotsh.github.io/RoboExplore/
 检查：
 
 - 文章是否放在 `src/content/articles/`。
-- `src/data/topics.json` 是否添加了 `{ "type": "article", "id": "<slug>" }`。
+- `src/data/topics/<topic-id>.json` 是否添加了 `{ "type": "article", "id": "<slug>" }`。
 - 文章 `draft` 是否为 `false`。
 - 引用 ID 是否与 Markdown 文件名完全一致。
 - 是否运行了 `npm run check` 和 `npm run build`。
 
 ### 构建报错：Topic references missing or unpublished article
 
-说明专题引用了不存在或仍为草稿的文章。检查文章是否存在于 `src/content/articles/`、`draft` 是否为 `false`，以及 `topics.json` 中的 `id` 是否与 Astro 归一化后的文章 ID 一致（英文小写）。
+说明专题引用了不存在或仍为草稿的文章。检查文章是否存在于 `src/content/articles/`、`draft` 是否为 `false`，以及专题文件中的 `id` 是否与 Astro 归一化后的文章 ID 一致（英文小写）。
 
 ### 构建报错：Duplicate item in topic
 
@@ -973,9 +987,9 @@ RSS 只包含 Blog。专题文章不会进入 RSS；如果内容适合 RSS，请
 
 | 要新增的内容 | 需要修改的文件 | 关键步骤 |
 |---|---|---|
-| 专题文章 | `src/content/articles/<slug>.md`、`src/data/topics.json` | 写文章 → 加入专题章节 → check/build |
+| 专题文章 | `src/content/articles/<slug>.md`、`src/data/topics/<topic-id>.json` | 写文章 → 加入专题章节 → check/build |
 | Blog | `src/content/blog/<slug>.md` | 写文章 → 填写 Frontmatter → check/build |
-| 专题 | `src/data/topics.json` | 准备文章和资源 → 追加专题 → 检查章节顺序 |
+| 专题 | `src/data/topics/<topic-id>.json` | 新建专题文件 → 设置唯一 order → 检查章节顺序 |
 | 资源 | `src/data/resources.json` | 查重 → 核实 URL → 填分类/type/标签 → check/build |
 | 项目 | `src/data/projects.json` | 确认 GitHub 公开 → 填项目数据 → check/build |
 | 分类 | `src/data/taxonomy.json` | 追加分类 → 更新引用内容 → check/build |

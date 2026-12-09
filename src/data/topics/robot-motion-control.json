@@ -1,0 +1,35 @@
+{
+  "id": "robot-motion-control",
+  "order": 2,
+  "title": "机器人运动控制",
+  "description": "围绕阻抗控制、仿真实践与运动学参考资料，整理机器人运动控制的学习路径。",
+  "draft": false,
+  "example": true,
+  "sections": [
+    {
+      "id": "impedance-control",
+      "title": "阻抗控制",
+      "description": "阻抗控制与刚度调节。",
+      "items": [
+        { "type": "article", "id": "impedance-control" },
+        { "type": "article", "id": "impedance-stiffness-adjustment" }
+      ]
+    },
+    {
+      "id": "simulation-practice",
+      "title": "仿真实践",
+      "description": "MuJoCo 仿真资源与实践入口。",
+      "items": [
+        { "type": "resource", "id": "mujoco" }
+      ]
+    },
+    {
+      "id": "reference-resources",
+      "title": "参考资源",
+      "description": "机器人运动学参考资料。",
+      "items": [
+        { "type": "resource", "id": "robotics-kinematics" }
+      ]
+    }
+  ]
+}

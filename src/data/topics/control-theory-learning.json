@@ -1,0 +1,44 @@
+{
+  "id": "control-theory-learning",
+  "order": 1,
+  "title": "控制理论学习专题",
+  "description": "按章节整理控制理论专题文章与相关学习资源，帮助读者循序渐进地学习核心概念。",
+  "draft": false,
+  "example": true,
+  "sections": [
+    {
+      "id": "model-predictive-control",
+      "title": "模型预测控制",
+      "description": "从 MPC 基本原理到入门实践。",
+      "items": [
+        { "type": "article", "id": "model-predictive-control" },
+        { "type": "article", "id": "mpc-introduction" }
+      ]
+    },
+    {
+      "id": "state-estimation",
+      "title": "状态估计",
+      "description": "状态估计与卡尔曼滤波资料。",
+      "items": [
+        { "type": "article", "id": "state-estimation" }
+      ]
+    },
+    {
+      "id": "interaction-control",
+      "title": "交互控制",
+      "description": "阻抗控制与刚度调节。",
+      "items": [
+        { "type": "article", "id": "impedance-control" },
+        { "type": "article", "id": "impedance-stiffness-adjustment" }
+      ]
+    },
+    {
+      "id": "further-resources",
+      "title": "扩展资料与资源",
+      "description": "控制理论学习资料与参考资源。",
+      "items": [
+        { "type": "resource", "id": "control-theory-notes" }
+      ]
+    }
+  ]
+}

@@ -32,10 +32,27 @@ const itemLabels: Record<TopicItem['type'], string> = {
       <h1 class="page-title" style="margin-top:12px">{topic.title}</h1>
       <p class="lead" style="margin-top:12px">{topic.description}</p>
     </header>
+    <nav class="topic-section-cards grid2" aria-label="章节目录">
+      {topic.sections.map((section, index) => (
+        <a class="card topic-section-card" href={`#${section.id}`}>
+          <div class="card-meta">
+            <span class="caption">第 {index + 1} 章</span>
+            <span class="caption">{section.items.length} 项</span>
+          </div>
+          <h2 class="card-title" style="margin-top:12px;font-size:24px">{section.title}</h2>
+          {section.description && <p class="small">{section.description}</p>}
+          <span class="small" style="display:inline-block;margin-top:12px;color:var(--accent)">进入章节 →</span>
+        </a>
+      ))}
+    </nav>
     {topic.sections.map((section, index) => (
-      <section class="section" aria-labelledby={`topic-section-${index}`}>
+      <section class="section" id={section.id} aria-labelledby={`topic-section-${section.id}`}>
         <div class="section-head">
-          <h2 id={`topic-section-${index}`}>{section.title}</h2>
+          <div>
+            <span class="caption">第 {index + 1} 章</span>
+            <h2 id={`topic-section-${section.id}`} style="margin-top:6px">{section.title}</h2>
+            {section.description && <p class="small" style="margin-top:8px">{section.description}</p>}
+          </div>
           <span class="caption">{section.items.length} 项</span>
         </div>
         <div class="grid2">
